@@ -89,6 +89,7 @@ export default function Host({ code }) {
         <div className="host-code">Code: <strong>{code}</strong></div>
         <div className="host-count">{players.length} {players.length === 1 ? 'player' : 'players'}</div>
         {caseData.status === 'draft' && <div className="draft-badge">Draft case text: not checked yet</div>}
+        {caseData.status === 'review' && <div className="draft-badge">Sources added: waiting for team review</div>}
         <ModeBadge />
       </header>
 

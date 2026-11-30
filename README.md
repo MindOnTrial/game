@@ -118,6 +118,19 @@ The script always matches the Case File. If you change the Case File, print the 
 
 In Supabase, click **Table Editor**, then **feedback**. Each row is one answer.
 
+## Edit the Case File in Google Sheets
+
+The Graham Case File is a Google Sheet called **Mind on Trial Case File: Graham v. Florida**, in the Google Drive of the account that made it.
+
+To let the game read the Sheet directly:
+1. In the Sheet, click **File**, then **Share**, then **Publish to web**.
+2. Choose the first tab and **Comma separated values (.csv)**. Click **Publish**.
+3. Copy the link and give it to Claude (or paste it as `"sheet"` in `public/cases/cases.json`).
+
+After that, changes in the Sheet show up in the game the next time a host makes a room. If the Sheet cannot be reached, the game uses the copy saved inside it (`public/cases/graham.csv`), so it always works. Before each event, ask Claude to copy the newest Sheet into the game too.
+
+Careful: anyone who can edit the Sheet can change what players see. Only share edit access with the team.
+
 ## Change the case text
 
 All the case text is in `public/cases/graham.csv`. See **CASE_FILE_GUIDE.md** for how it works.

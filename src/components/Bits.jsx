@@ -37,6 +37,9 @@ export function StepCard({ step }) {
       </div>
       <h2 className="step-title">{step.title}</h2>
       {step.text && <p className="step-text">{step.text}</p>}
+      {step.sources?.length > 0 && (
+        <p className="step-sources">Sources: {step.sources.map((n) => '[' + n + ']').join(' ')}</p>
+      )}
     </section>
   )
 }

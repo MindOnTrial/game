@@ -16,7 +16,7 @@ Each case is one table. You can make it in Google Sheets. Each row is one thing 
 * **shift_from**: For a second vote only: the id of the first vote on the same question, like `vote2_before`. This turns on the Verdict Shift graph. Both votes must have the same options.
 * **backup**: The paper version of this card, for the backup script, in case the app stops working.
 * **max_players**: For roles only: the most players with this role. `0` means no limit.
-* **status**: For the case row only: `draft` or `checked`
+* **status**: For the case row only: `draft` (not checked), `review` (sources added, waiting for the team), or `checked` (the team approved it)
 * **prompt_judge, prompt_prosecution, prompt_defense, prompt_juror**: What each role sees as "Your job now" on this card. Leave empty if nothing.
 * **sources**: Source numbers and full web addresses
 
@@ -25,6 +25,7 @@ Each case is one table. You can make it in Google Sheets. Each row is one thing 
 1. **One `case` row.** The title and a short summary of the case.
 2. **One `role` row for each role.** The text is the instructions that player sees when they join.
 3. **One `step` row for each card,** in the order they are shown.
+4. **One `source` row for each source.** The id is the source number, the title is the full citation, and the text is the full web address. On a card, the **sources** column lists the numbers it uses, like `1|6`. Cards show them as [1] [6], and the backup script lists every source in full.
 
 ## Mini games
 

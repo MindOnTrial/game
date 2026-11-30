@@ -3,6 +3,8 @@ import { parseCsv } from './csv.js'
 // Mini games that players play on their own device. More are added in later builds.
 const GAMES = ['stoplight', 'nowlater', 'feedback']
 
+const splitList = (v) => (v ? v.split('|').map((x) => x.trim()).filter(Boolean) : [])
+
 // The activity column holds a game name and a mode, like "stoplight alone".
 function activityOf(r) {
   const [game = '', mode = ''] = (r.activity || '').toLowerCase().trim().split(/\s+/)
@@ -41,11 +43,17 @@ export function buildCase(rows) {
         prompts,
         shiftFrom: r.shift_from || '',
         backup: r.backup || '',
-        sources: r.sources,
+        sources: splitList(r.sources),
       }
     })
+  // Sources: rows with type "source". id is the number, title is the citation, text is the full web address.
+  const sources = rows
+    .filter((r) => r.type === 'source')
+    .map((r) => ({ num: r.id, citation: r.title, url: r.text }))
   return {
     id: info.id,
+    sources,
+    caseSources: splitList(info.sources),
     title: info.title,
     summary: info.text,
     status: info.status,
@@ -66,9 +74,25 @@ export async function loadCase(caseId) {
   const list = await listCases()
   const entry = list.find((c) => c.id === caseId)
   if (!entry) throw new Error('This case was not found: ' + caseId)
-  const res = await fetch(entry.url, { cache: 'no-store' })
-  if (!res.ok) throw new Error('Could not load the Case File.')
-  const data = buildCase(parseCsv(await res.text()))
+  // First try the team's Google Sheet (published as CSV). If it cannot be reached,
+  // use the copy saved inside the game, so the game always works.
+  let data = null
+  if (entry.sheet) {
+    try {
+      const res = await fetch(entry.sheet, { cache: 'no-store' })
+      if (res.ok) {
+        const built = buildCase(parseCsv(await res.text()))
+        if (built.steps.length) data = { ...built, loadedFrom: 'sheet' }
+      }
+    } catch (e) {
+      console.warn('Could not read the Google Sheet, using the copy in the game.', e)
+    }
+  }
+  if (!data) {
+    const res = await fetch(entry.url, { cache: 'no-store' })
+    if (!res.ok) throw new Error('Could not load the Case File.')
+    data = { ...buildCase(parseCsv(await res.text())), loadedFrom: 'copy' }
+  }
   cache[caseId] = data
   return data
 }

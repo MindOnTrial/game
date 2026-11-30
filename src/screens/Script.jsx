@@ -33,6 +33,7 @@ export default function Script({ caseId }) {
         <p className="brand"><Asterisk /> Mind on Trial</p>
         <h1>Backup Script: {c.title}</h1>
         {c.status === 'draft' && <p className="script-draft">DRAFT: the facts in this script are not checked yet.</p>}
+        {c.status === 'review' && <p className="script-draft">Sources added. Waiting for team review.</p>}
         <p>{c.summary}</p>
       </header>
 
@@ -63,7 +64,7 @@ export default function Script({ caseId }) {
             <article className="script-card">
               <p className="script-meta">Card {i + 1}{LENS[s.lens] ? ' · ' + LENS[s.lens] : ''}</p>
               <h3>{s.title}</h3>
-              {s.text && <p className="script-text">{s.text}</p>}
+              {s.text && <p className="script-text">{s.text}{s.sources.length > 0 && <span className="script-cite"> {s.sources.map((n) => '[' + n + ']').join(' ')}</span>}</p>}
               {brain.length > 0 && (
                 <p><strong>Brain areas:</strong> {brain.map((r) => r.name + ' (' + r.job + ')').join('; ')}</p>
               )}
@@ -120,10 +121,16 @@ export default function Script({ caseId }) {
         <ul>{BRAIN_REGIONS.map((r) => <li key={r.id}><strong>{r.num}. {r.name}:</strong> {r.job}</li>)}</ul>
       </section>
 
-      {c.steps.some((s) => s.sources) && (
+      {c.sources.length > 0 && (
         <section className="script-box">
           <h2>Sources</h2>
-          <ul>{c.steps.filter((s) => s.sources).map((s) => <li key={s.id}><strong>{s.title}:</strong> {s.sources}</li>)}</ul>
+          <ol className="script-sources">
+            {c.sources.map((src) => (
+              <li key={src.num} value={Number(src.num) || undefined}>
+                {src.citation} <span className="script-url">{src.url}</span>
+              </li>
+            ))}
+          </ol>
         </section>
       )}
     </main>

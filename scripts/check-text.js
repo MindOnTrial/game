@@ -17,9 +17,11 @@ function walk(dir) {
 // Case Files: every character is shown to people, so no dash of any kind.
 for (const file of walk('public/cases').filter((f) => f.endsWith('.csv'))) {
   readFileSync(file, 'utf8').split('\n').forEach((line, i) => {
-    // The sources column holds web addresses, which may contain hyphens. Skip it.
+    // Web addresses may contain hyphens, so they are skipped:
+    // the last column (sources) and the web address column of source rows.
     const cells = line.split(',')
-    const textPart = cells.slice(0, -1).join(',')
+    let textPart = cells.slice(0, -1).join(',')
+    if (line.startsWith('source,')) textPart = textPart.replace(/https?:\/\/\S+/g, '')
     if (ALL_DASHES.test(textPart)) { problems++; console.log(`${file} line ${i + 1}: has a dash`) }
   })
 }

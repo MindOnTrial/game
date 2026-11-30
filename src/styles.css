@@ -403,3 +403,9 @@ body[data-device='phone'] .profile-summary { grid-template-columns: 1fr; }
 }
 .host-stage.compact .step-text { display: block; font-size: clamp(1.1rem, 1.8vw, 2rem); margin: 0.1em 0; }
 .host .shift { font-size: clamp(1rem, 1.45vw, 1.7rem); }
+
+.step-sources { font-size: 0.8em; color: var(--muted); margin: 0.5em 0 0; }
+.host .step-sources { font-size: clamp(0.8rem, 1vw, 1.2rem); }
+.script-cite { color: #555; font-size: 0.85em; }
+.script-sources li { margin-bottom: 0.4em; }
+.script-url { word-break: break-all; color: #333; font-size: 0.9em; }
