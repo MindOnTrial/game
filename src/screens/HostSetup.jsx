@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listCases } from '../lib/caseFile.js'
+import { listCases, loadCase } from '../lib/caseFile.js'
 import { store } from '../store/index.js'
 import { go } from '../lib/router.js'
 import { Brand, ModeBadge } from '../components/Bits.jsx'
@@ -9,6 +9,14 @@ export default function HostSetup() {
   const [caseId, setCaseId] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const [source, setSource] = useState(null)
+
+  // Show where the case text comes from: the Google Sheet, or the copy saved in the game.
+  useEffect(() => {
+    if (!caseId) return
+    setSource(null)
+    loadCase(caseId).then((c) => setSource(c.loadedFrom)).catch(() => setSource('error'))
+  }, [caseId])
 
   useEffect(() => {
     listCases()
@@ -38,6 +46,8 @@ export default function HostSetup() {
           {cases.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
         </select>
       </label>
+      {source === 'sheet' && <p className="small">Case text comes from the team's Google Sheet.</p>}
+      {source === 'copy' && <p className="small">Case text comes from the copy saved in the game.</p>}
       <button className="btn big" disabled={!caseId || busy} onClick={create}>
         {busy ? 'Making the room...' : 'Make a room'}
       </button>
