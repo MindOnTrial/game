@@ -114,6 +114,25 @@ If the app stops working during an event, the host can keep going on paper.
 
 The script always matches the Case File. If you change the Case File, print the script again. A copy for Graham is in this folder: **Backup_Script_Graham.pdf**.
 
+## Test with 200 pretend players
+
+Run this from the game folder on your laptop (it uses the real database):
+```
+npm run loadtest
+```
+It pretends to be 200 players: they join, listen for live updates, vote, and check the room, all at once. At the end it says "All good" or shows what had problems. Run it a week before a big event. Afterwards, delete the pretend games with Option A in `supabase/clear_test_data.sql`.
+
+## Make certificates
+
+1. In the game, click **Host a game**, then **Make certificates**.
+2. Step 1: in Supabase, run `supabase/export_stamps.sql` in the SQL Editor, click **Export**, and choose **CSV**. Choose that file in the game.
+3. Step 2: export your registration form as CSV. It needs a column with the Passport code, a column with the name to print, and a permission column. Students without permission are left out.
+4. Step 3: type who signs the certificates.
+5. Step 4: look at every draft, fix anything wrong in your form file, and tick the ones that are correct.
+6. Click **Print or save as PDF** and save. Then send each certificate yourself.
+
+Names never go into the game's database, and nothing is sent automatically. A person always checks first.
+
 ## Read the feedback
 
 In Supabase, click **Table Editor**, then **feedback**. Each row is one answer.

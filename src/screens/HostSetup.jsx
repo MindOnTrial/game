@@ -56,6 +56,7 @@ export default function HostSetup() {
         <a className="link" href={'#/script/' + caseId} target="_blank" rel="noreferrer">Print the backup script</a>
         <span className="small muted"> (in case the app stops working)</span>
       </p>
+      <p><a className="link" href="#/certificates">Make certificates</a><span className="small muted"> (after events)</span></p>
       <p className="small muted">Share your host screen on Zoom. Players join on their own phone or laptop.</p>
     </main>
   )
