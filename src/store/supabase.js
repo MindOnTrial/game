@@ -136,10 +136,19 @@ export function makeSupabaseStore(url, anonKey) {
     },
 
     watchAnswers(code, cb) {
+      // Supabase sends at most 1000 rows at a time, so read the answers in pages.
+      // A full game with 200 players has about 1600 answers.
       const reload = async () => {
-        const { data, error } = await db
-          .from('answers').select('id, room_code, player_id, step_id, value').eq('room_code', code).limit(5000)
-        if (!error) cb(data)
+        const all = []
+        for (let from = 0; ; from += 1000) {
+          const { data, error } = await db
+            .from('answers').select('id, room_code, player_id, step_id, value')
+            .eq('room_code', code).order('id').range(from, from + 999)
+          if (error) return
+          all.push(...data)
+          if (data.length < 1000) break
+        }
+        cb(all)
       }
       return watchTable('answers_' + code, 'answers', 'room_code=eq.' + code, debounce(reload, 500), 4000)
     },

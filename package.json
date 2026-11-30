@@ -8,7 +8,8 @@
     "phone": "vite --host",
     "build": "vite build",
     "preview": "vite preview",
-    "check:text": "node scripts/check-text.js"
+    "check:text": "node scripts/check-text.js",
+    "loadtest": "node scripts/load-test.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
