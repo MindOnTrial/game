@@ -4,7 +4,7 @@ import { BRAIN_REGIONS } from '../content/brainRegions.js'
 import { PROFILE_TEXT } from '../content/profileText.js'
 import { parseQuestions } from '../games/Closing.jsx'
 import { splitChoice } from '../games/NowOrLater.jsx'
-import { Asterisk, Loading } from '../components/Bits.jsx'
+import { Loading } from '../components/Bits.jsx'
 
 const LENS = { facts: 'Facts', neuro: 'Brain', law: 'Law', vote: 'Vote' }
 
@@ -30,7 +30,7 @@ export default function Script({ caseId }) {
       </div>
 
       <header className="script-head">
-        <p className="brand"><Asterisk /> Mind on Trial</p>
+        <p className="brand"><img className="brand-logo" src="logo.webp" alt="" /> Mind on Trial</p>
         <h1>Backup Script: {c.title}</h1>
         {c.status === 'draft' && <p className="script-draft">DRAFT: the facts in this script are not checked yet.</p>}
         {c.status === 'review' && <p className="script-draft">Sources added. Waiting for team review.</p>}

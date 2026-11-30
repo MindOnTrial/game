@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, useCallback } from 'react'
 import { store } from '../store/index.js'
 import { useGame } from '../lib/useGame.js'
 import { joinLink, go } from '../lib/router.js'
-import { Brand, ModeBadge, StepCard, VoteBars, Loading } from '../components/Bits.jsx'
+import { Brand, ModeBadge, StepCard, VoteBars, Loading, Logo } from '../components/Bits.jsx'
 import Brain from '../components/Brain.jsx'
 import { StoplightLive, StoplightResults, StoplightCompare, NowLaterResults, VerdictShift } from '../games/Results.jsx'
 import { ProfileSummary } from '../games/Closing.jsx'
@@ -149,6 +149,7 @@ function Lobby({ code, caseData, players }) {
   const link = joinLink(code)
   return (
     <section className="lobby">
+      <Logo size={150} />
       <h1 className="lobby-title">{caseData.title}</h1>
       <p className="lobby-join">Join at <strong>{link.replace(/^https?:\/\//, '').split('#')[0]}</strong></p>
       <p className="lobby-code" aria-label={'Room code ' + code.split('').join(' ')}>{code}</p>

@@ -409,3 +409,13 @@ body[data-device='phone'] .profile-summary { grid-template-columns: 1fr; }
 .script-cite { color: #555; font-size: 0.85em; }
 .script-sources li { margin-bottom: 0.4em; }
 .script-url { word-break: break-all; color: #333; font-size: 0.9em; }
+
+/* Logo */
+.brand { display: inline-flex; align-items: center; gap: 0.4em; }
+.brand-logo { width: 1.9em; height: 1.9em; border-radius: 50%; }
+.logo-big { display: block; margin: 0 auto 0.3rem; border-radius: 50%; max-width: 40vw; height: auto; }
+.home-head { text-align: center; }
+.home-head .brand { display: block; margin: 0; }
+.home-head h1 { margin-top: 0.1em; }
+.lobby .logo-big { width: clamp(80px, 11vw, 170px); }
+body[data-device='phone'] .lobby .logo-big { width: 90px; }

@@ -1,13 +1,16 @@
 import { go } from '../lib/router.js'
 import { store } from '../store/index.js'
-import { Brand, ModeBadge } from '../components/Bits.jsx'
+import { ModeBadge, Logo } from '../components/Bits.jsx'
 
 export default function Home() {
   return (
     <main className="page narrow">
       <ModeBadge />
-      <Brand />
-      <h1>Verdict Lab</h1>
+      <div className="home-head">
+        <Logo size={180} />
+        <p className="brand">Mind on Trial</p>
+        <h1>Verdict Lab</h1>
+      </div>
       <p className="lead">A free neurolaw game. There is no right answer. See how your own brain judges.</p>
       <div className="stack">
         <button className="btn big" onClick={() => go('join')}>Join a game</button>

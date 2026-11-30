@@ -7,7 +7,7 @@ export function Asterisk() {
 export function Brand({ small }) {
   return (
     <div className={small ? 'brand brand-small' : 'brand'}>
-      <Asterisk /> Mind on Trial
+      <img className="brand-logo" src="logo.webp" alt="" /> Mind on Trial
     </div>
   )
 }
@@ -70,4 +70,8 @@ export function VoteBars({ options, counts, total }) {
 
 export function Loading({ text = 'Loading' }) {
   return <p className="center muted">{text}...</p>
+}
+
+export function Logo({ size = 160 }) {
+  return <img className="logo-big" src="logo.webp" alt="Mind on Trial logo" width={size} height={size} />
 }
