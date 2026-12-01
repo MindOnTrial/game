@@ -41,7 +41,7 @@ export default function Report() {
     rows.push(['Games played', r.games, ''], ['Students', r.students, ''])
     if (enough(r.shiftBoth)) rows.push(['Changed their verdict after brain evidence (%)', r.shiftPct, r.shiftBoth + ' answer pairs'])
     if (sl && enough(sl.n)) rows.push(['Took more risks when friends watched (%)', r.pct(sl.more, sl.n), sl.n + ' students'], ['Went on yellow, alone (%)', sl.alonePct, ''], ['Went on yellow, watched (%)', sl.watchedPct, ''])
-    r.shifts.filter((s) => enough(s.both)).forEach((s) => rows.push(['Verdict Shift: ' + s.question, r.pct(s.changed, s.both) + '% changed', s.both + ' students']))
+    r.shifts.filter((s) => enough(s.both)).forEach((s) => rows.push([(s.pressure ? 'Under pressure: ' : 'Verdict Shift: ') + s.question, r.pct(s.changed, s.both) + '% changed', s.both + ' students']))
     r.votes.filter((v) => enough(v.n)).forEach((v) => v.options.forEach((o) => rows.push(['Vote: ' + v.question + ' = ' + o, r.pct(v.counts[o] || 0, v.n) + '%', v.n + ' students'])))
     const text = rows.map((row) => row.map((x) => '"' + String(x).replaceAll('"', '""') + '"').join(',')).join('\n')
     const url = URL.createObjectURL(new Blob([text], { type: 'text/csv' }))
@@ -79,12 +79,14 @@ export default function Report() {
 
       {r.shifts.map((s, i) => (
         <section className="report-section" key={i}>
-          <h2>Verdict Shift: {s.question}</h2>
-          <p className="muted">{s.caseTitle}. Students voted, saw brain evidence, then voted again.</p>
+          <h2>{s.pressure ? 'Under pressure' : 'Verdict Shift'}: {s.question}</h2>
+          <p className="muted">{s.caseTitle}. {s.pressure
+            ? 'Students answered calmly first, then again with a countdown, a heartbeat, and everyone watching.'
+            : 'Students voted, saw brain evidence, then voted again.'}</p>
           {enough(s.both) ? (
             <>
               <p className="report-headline"><strong>{r.pct(s.changed, s.both)}%</strong> changed their mind ({s.changed} of {s.both}).</p>
-              <Legend items={[['Before the brain evidence', BEFORE], ['After', AFTER]]} />
+              <Legend items={s.pressure ? [['Calm (Cold round)', BEFORE], ['Under pressure (Hot round)', AFTER]] : [['Before the brain evidence', BEFORE], ['After', AFTER]]} />
               <GroupedBars options={s.options} groups={[{ name: 'Before', color: BEFORE, counts: s.before, total: s.both }, { name: 'After', color: AFTER, counts: s.after, total: Object.values(s.after).reduce((a, b) => a + b, 0) }]} />
               {Object.keys(s.moves).length > 0 && (
                 <p>Changes: {Object.entries(s.moves).sort((a, b) => b[1] - a[1]).map(([k, n]) => k.replace('|', ' → ') + ' (' + n + ')').join('; ')}</p>

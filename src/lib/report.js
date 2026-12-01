@@ -48,8 +48,10 @@ export function buildReport({ rooms, players, answers }, cases, { from, to, case
               if (a !== b) { changed++; moves[a + '|' + b] = (moves[a + '|' + b] || 0) + 1 }
             }
           })
-          shiftBoth += both; shiftChanged += changed
-          shifts.push({ caseTitle: c.title, question: step.text, options: step.options, before, after: counts, both, changed, moves })
+          // A Hot round repeat measures time pressure, not brain evidence, so it is kept apart.
+          const pressure = step.heat === 'hot'
+          if (!pressure) { shiftBoth += both; shiftChanged += changed }
+          shifts.push({ caseTitle: c.title, question: step.text, options: step.options, before, after: counts, both, changed, moves, pressure })
         } else if (!c.steps.some((s) => s.shiftFrom === step.id)) {
           votes.push({ caseTitle: c.title, question: step.text, options: step.options, counts, n })
         }

@@ -25,7 +25,8 @@ export function buildProfile(steps, answers) {
     items.push({ group: 'patience', key, heading: PROFILE_TEXT.patience.heading, ...PROFILE_TEXT.patience[key] })
   }
 
-  const pairs = steps.filter((s) => s.kind === 'vote' && s.shiftFrom)
+  // Only "new evidence" votes count here. A Hot round repeat measures pressure, not evidence.
+  const pairs = steps.filter((s) => s.kind === 'vote' && s.shiftFrom && s.heat !== 'hot')
     .map((s) => [answers[s.shiftFrom], answers[s.id]])
     .filter(([before, after]) => before && after)
   if (pairs.length) {
@@ -43,7 +44,7 @@ export function buildProfile(steps, answers) {
 // No points: just how you decided. Changer if any vote changed, else Anchor if the first number pulled
 // you, else Rock.
 export function jurorType(steps, answers) {
-  const pairs = steps.filter((s) => s.kind === 'vote' && s.shiftFrom)
+  const pairs = steps.filter((s) => s.kind === 'vote' && s.shiftFrom && s.heat !== 'hot')
     .map((s) => [answers[s.shiftFrom], answers[s.id]]).filter(([a, b]) => a && b)
   const anchors = steps.filter((s) => s.activity.game === 'anchor')
     .map((s) => ({ s, r: readAnchor(answers[s.id]) })).filter((x) => x.r)

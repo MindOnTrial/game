@@ -6,6 +6,11 @@
     "sheet": "https://docs.google.com/spreadsheets/d/e/2PACX-1vQsgA9Xbp6F_uBJhCLBsuswpYXRmubmzkkZfO6WXAmu6E3HehyxmV1AhgG4ETvB6P5NiVHDqEfQ5e17/pub?output=csv"
   },
   {
+    "id": "jdb",
+    "title": "J.D.B. v. North Carolina (2011)",
+    "url": "cases/jdb.csv"
+  },
+  {
     "id": "demo",
     "title": "Feature Demo (practice only)",
     "url": "cases/demo.csv"
