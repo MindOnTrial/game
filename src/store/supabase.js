@@ -116,6 +116,26 @@ export function makeSupabaseStore(url, anonKey) {
       fail(error)
     },
 
+    // Youth Verdict Report: every room, player (no Passport codes), and answer. Read in pages of 1000.
+    async reportData() {
+      const pages = async (table, cols, order) => {
+        const all = []
+        for (let from = 0; ; from += 1000) {
+          const { data, error } = await db.from(table).select(cols).order(order).range(from, from + 999)
+          fail(error)
+          all.push(...data)
+          if (data.length < 1000) break
+        }
+        return all
+      }
+      const [rooms, players, answers] = await Promise.all([
+        pages('rooms', 'code, case_id, created_at', 'code'),
+        pages('players', 'id, room_code, role, joined_at', 'id'),
+        pages('answers', 'id, room_code, player_id, step_id, value', 'id'),
+      ])
+      return { rooms, players, answers }
+    },
+
     async addStamp(code, playerId, passport, stamp) {
       const { data, error } = await db.rpc('add_stamp', { p_code: code, p_player_id: playerId, p_passport: passport, p_stamp: stamp })
       fail(error)

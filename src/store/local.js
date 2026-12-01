@@ -122,6 +122,14 @@ export const localStore = {
     put('answers', id, { id, room_code: code, player_id: playerId, step_id: stepId, value, updated_at: new Date().toISOString() })
   },
 
+  async reportData() {
+    return later({
+      rooms: all('rooms'),
+      players: all('players').map(({ passport, nickname, ...p }) => p),
+      answers: all('answers'),
+    })
+  },
+
   async getStamps(passport) {
     return later(all('stamps').filter((s) => s.passport === passport)
       .sort((a, b) => a.created_at.localeCompare(b.created_at))

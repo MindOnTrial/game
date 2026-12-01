@@ -556,3 +556,40 @@ body[data-device='phone'] .lawlink { grid-template-columns: 1fr; }
 /* Predict the Jury */
 .predict-result { font-weight: 600; margin-top: 0.5em; }
 .host .memory-flash img { max-height: 44vh; }
+
+/* Youth Verdict Report */
+.report { max-width: 980px; margin: 0 auto; padding: 1.5rem; background: #fff; min-height: 100vh; }
+.report-head h1 { font-size: 2.4rem; margin: 0.1em 0; }
+.report-sub { font-size: 1.15rem; color: var(--muted); margin-top: 0; }
+.report-filters { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: center; margin: 1rem 0 1.5rem; }
+.report-filters label { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; }
+.report-filters input, .report-filters select { padding: 0.35em 0.5em; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.tile { background: linear-gradient(160deg, var(--cream), var(--lavender)); border-radius: 16px; padding: 1rem 1.2rem; display: flex; flex-direction: column; }
+.tile-big { font-family: var(--serif); font-size: 2.8rem; font-weight: 700; color: var(--ink); line-height: 1.1; }
+.tile-label { font-weight: 600; }
+.tile-note { font-size: 0.85rem; color: var(--muted); margin-top: 0.3em; }
+.report-section { border-top: 1px solid #e3dcec; padding: 0.6rem 0 1rem; break-inside: avoid; }
+.report-section h2 { font-size: 1.4rem; margin: 0.4em 0 0.1em; }
+.report-headline { font-size: 1.2rem; }
+.report-legend { list-style: none; padding: 0; display: flex; gap: 1.2rem; margin: 0.4rem 0; font-weight: 600; }
+.swatch-sq { display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 0.4em; vertical-align: -0.05em; }
+.gbars { display: grid; gap: 0.7rem; margin: 0.5rem 0; }
+.gbar-row { display: grid; grid-template-columns: minmax(7rem, 12rem) 1fr; gap: 0.8rem; align-items: center; }
+.gbar-label { font-weight: 700; }
+.gbar-bars { display: grid; gap: 2px; }
+.gbar-line { display: grid; grid-template-columns: 1fr 3.5rem; gap: 0.6rem; align-items: center; cursor: default; }
+.gbar-track { height: 14px; background: #f1eef6; border-radius: 0 4px 4px 0; }
+.gbar-fill { display: block; height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.gbar-line:hover .gbar-track { outline: 2px solid var(--ink); outline-offset: 1px; }
+.gbar-num { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+.report-table summary { cursor: pointer; color: var(--purple); font-weight: 600; }
+.report-table table { border-collapse: collapse; margin: 0.5rem 0; }
+.report-table th, .report-table td { border: 1px solid #ddd; padding: 0.3em 0.8em; text-align: left; }
+.report-method li { margin-bottom: 0.4em; }
+@media print {
+  .report { padding: 0; }
+  .report-table[open] summary, .report-table summary { display: none; }
+  .report-table table { display: table; }
+}
+@media (max-width: 600px) { .gbar-row { grid-template-columns: 1fr; gap: 0.2rem; } }

@@ -9,6 +9,7 @@ import Player from './screens/Player.jsx'
 import Audience from './screens/Audience.jsx'
 import Script from './screens/Script.jsx'
 import Certificates from './screens/Certificates.jsx'
+import Report from './screens/Report.jsx'
 
 function Screen({ page, code }) {
   if (page === 'host') return code ? <Host code={code} /> : <HostSetup />
@@ -24,6 +25,7 @@ export default function App() {
   const device = useDevice()
   if (page === 'script') return <Script caseId={code ? code.toLowerCase() : null} />
   if (page === 'certificates') return <Certificates />
+  if (page === 'report') return <Report />
   return (
     <>
       <Screen page={page} code={code ? code.toUpperCase() : null} />

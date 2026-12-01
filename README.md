@@ -126,6 +126,15 @@ npm run loadtest
 ```
 It pretends to be 200 players: they join, listen for live updates, vote, and check the room, all at once. At the end it says "All good" or shows what had problems. Run it a week before a big event. Afterwards, delete the pretend games with Option A in `supabase/clear_test_data.sql`.
 
+## Youth Verdict Report
+
+1. In the game, click **Host a game**, then **Youth Verdict Report**.
+2. It reads every game saved in the database and shows the totals: games played, students, how many changed their verdict after the brain evidence, how many took more risks when friends watched, and every vote.
+3. Choose a case or dates to look at part of the data. Practice and test games are left out unless you tick the box.
+4. Click **Download numbers (CSV)** for a spreadsheet, or **Print or save as PDF** for the news story.
+
+Only totals are shown, never names, and any number based on fewer than 5 students is hidden. The report also explains how the numbers were made, including that it is not a scientific study.
+
 ## Make certificates
 
 1. In the game, click **Host a game**, then **Make certificates**.
