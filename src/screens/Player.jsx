@@ -8,6 +8,7 @@ import Brain from '../components/Brain.jsx'
 import Stoplight, { readStoplight, STOPLIGHT_ROUNDS } from '../games/Stoplight.jsx'
 import NowOrLater from '../games/NowOrLater.jsx'
 import { ProfileCard, PassportCard, FeedbackForm } from '../games/Closing.jsx'
+import { useCountdown, HeatBanner, LawLink, Timeline, NextCase, StruckNote, AnchorPlay, anchorText, anchorGroup } from '../games/Extras.jsx'
 
 function useMe(code, room) {
   const saved = JSON.parse(sessionStorage.getItem('mot_me_' + code) || 'null')
@@ -29,6 +30,9 @@ export default function Player({ code }) {
   const [votes, setVotes] = useState(() => JSON.parse(sessionStorage.getItem(votesKey) || '{}'))
   const [sending, setSending] = useState(null)
   const [voteError, setVoteError] = useState(null)
+  // Hot rounds: each device counts down from when it saw the card.
+  const hotActive = !!(step && step.kind === 'vote' && step.heat === 'hot' && step.timer && room?.phase === 'show')
+  const left = useCountdown(step?.id, step?.timer, hotActive)
 
   if (error) return <main className="page narrow"><p className="error">{error}</p></main>
   if (room === null) return <main className="page narrow"><p>This game was not found.</p></main>
@@ -54,6 +58,8 @@ export default function Player({ code }) {
   }
   const vote = (option) => save(step.id, option)
   const closed = room.phase === 'results'
+  const timeUp = hotActive && left === 0
+  const struck = step?.strikable && room.phase === 'struck'
   const lightBrain = step?.brain?.length > 0 && !step.brain.includes('jury')
 
   return (
@@ -77,7 +83,25 @@ export default function Player({ code }) {
         </section>
       )}
 
-      {step && <StepCard step={step} />}
+      {step && (
+        <StepCard
+          step={step.activity.game === 'anchor' ? { ...step, text: anchorText(step, anchorGroup(me.id)) } : step}
+          struck={struck}
+        />
+      )}
+      {step?.kind === 'vote' && step.heat && !closed && <HeatBanner step={step} left={left} />}
+      {struck && <StruckNote />}
+      {step?.strikable && !struck && (
+        votes[step.id] === 'objection'
+          ? <p className="game-box" role="status">You objected. The judge decides if this evidence stays.</p>
+          : <button className="btn big objection-btn" onClick={() => save(step.id, 'objection')}>Objection!</button>
+      )}
+      {step?.activity?.game === 'lawlink' && <LawLink options={step.options} />}
+      {step?.activity?.game === 'timeline' && <Timeline options={step.options} />}
+      {step?.activity?.game === 'nextcase' && <NextCase options={step.options} />}
+      {step?.kind === 'game' && step.activity.game === 'anchor' && (
+        <AnchorPlay key={step.id} step={step} playerId={me.id} closed={closed} saved={votes[step.id]} onSave={(v) => save(step.id, v)} />
+      )}
 
       {lightBrain && <Brain lit={step.brain} compact />}
 
@@ -128,9 +152,9 @@ export default function Player({ code }) {
 
       {step?.kind === 'vote' && (
         <section className="vote-box" aria-label="Your vote">
-          {room.phase === 'results' ? (
+          {room.phase === 'results' || timeUp ? (
             <p className="muted">
-              Voting is closed. {votes[step.id] ? <>You voted <strong>{votes[step.id]}</strong>. </> : null}
+              {timeUp && room.phase !== 'results' ? 'Time is up! ' : 'Voting is closed. '}{votes[step.id] ? <>You voted <strong>{votes[step.id]}</strong>. </> : null}
               Look at the main screen for the results.
             </p>
           ) : (

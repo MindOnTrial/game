@@ -11,9 +11,13 @@ Each case is one table. You can make it in Google Sheets. Each row is one thing 
 * **title**: The big heading on the card
 * **text**: The words on the card
 * **options**: For votes: the choices, with a straight line between them, like `Yes|Partly|No`. For Now or Later: each choice written as "20 points now or 30 points in 1 month", with a straight line between choices.
-* **activity**: For a mini game or a special card. Use one of these: `brain`, `stoplight alone`, `stoplight watched`, `stoplight compare`, `nowlater`, `profile`, `passport`, `feedback`.
+* **activity**: For a mini game or a special card. Use one of these: `brain`, `stoplight alone`, `stoplight watched`, `stoplight compare`, `nowlater`, `anchor`, `lawlink`, `timeline`, `nextcase`, `profile`, `passport`, `feedback`.
 * **brain**: Which brain areas light up on this card. Use `pfc` (prefrontal cortex), `striatum` (ventral striatum), and `amygdala`, with a straight line between them, like `pfc|striatum`. Use `jury` on vote cards to show the Jury's Brain.
 * **shift_from**: For a second vote only: the id of the first vote on the same question, like `vote2_before`. This turns on the Verdict Shift graph. Both votes must have the same options.
+* **heat**: For votes only. `cold` (calm, private, no timer) or `hot` (countdown, heartbeat, everyone sees the votes come in).
+* **timer**: For hot votes: the number of seconds, like `20`. When time runs out, voting closes by itself.
+* **strikable**: Write `yes` on an evidence card to let players press Objection. The host can then strike it from the record.
+* **range**: For the Anchor Trap: lowest, highest, and unit, like `0|250|hours`.
 * **backup**: The paper version of this card, for the backup script, in case the app stops working.
 * **max_players**: For roles only: the most players with this role. `0` means no limit.
 * **status**: For the case row only: `draft` (not checked), `review` (sources added, waiting for the team), or `checked` (the team approved it)
@@ -32,6 +36,18 @@ Each case is one table. You can make it in Google Sheets. Each row is one thing 
 * **Stoplight Challenge**: add a step with activity `stoplight alone`, then a step with `stoplight watched`. A step with `stoplight compare` shows the two side by side.
 * **Now or Later**: add a step with activity `nowlater` and put the choices in options.
 * When players finish, the host clicks **Close the game and show results**.
+
+## New features (all are off unless a card turns them on)
+
+* **Hot and Cold rounds**: put `cold` or `hot` in the heat column of a vote. For the classic test, ask the same question twice: first cold, then hot, with shift_from pointing to the cold vote.
+* **Strike From the Record**: write `yes` in the strikable column of an evidence card. To see if struck evidence still changed minds, put a vote before the card and the same vote after it (with shift_from).
+* **Anchor Trap**: activity `anchor`. In options, write the high number, then the low number, like `200|20`. In the text, write `{anchor}` where the number goes, like `The prosecutor asks for {anchor} hours.` Half the players see each number.
+* **Law Link card**: activity `lawlink`. In options, write three parts with straight lines between them: what happened in your brain, what the law does today, and what should change.
+* **Ten Years Later**: activity `timeline`. In options, write each moment like `2012: Graham was given a new sentence.`
+* **Next Case teaser and Join buttons**: activity `nextcase`. In options, write each button as its label, a space, and the web address, like `Join Mind on Trial https://mindontrial.org`.
+* **Juror Type**: on the profile card, write `juror` in options. Players get The Changer, The Anchor, or The Rock.
+
+To try them all, host the case called **Feature Demo (practice only)**.
 
 ## Closing cards
 

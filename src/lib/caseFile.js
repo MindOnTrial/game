@@ -1,9 +1,14 @@
 import { parseCsv } from './csv.js'
 
 // Mini games that players play on their own device. More are added in later builds.
-const GAMES = ['stoplight', 'nowlater', 'feedback']
+const GAMES = ['stoplight', 'nowlater', 'feedback', 'anchor']
 
 const splitList = (v) => (v ? v.split('|').map((x) => x.trim()).filter(Boolean) : [])
+
+function rangeOf(v) {
+  const [min = '0', max = '100', unit = ''] = splitList(v)
+  return { min: Number(min) || 0, max: Number(max) || 100, unit }
+}
 
 // The activity column holds a game name and a mode, like "stoplight alone".
 function activityOf(r) {
@@ -42,6 +47,13 @@ export function buildCase(rows) {
         options: r.options ? r.options.split('|').map((o) => o.trim()).filter(Boolean) : [],
         prompts,
         shiftFrom: r.shift_from || '',
+        // Hot rounds have a countdown (timer, in seconds) and a heartbeat. Cold rounds are calm and private.
+        heat: (r.heat || '').toLowerCase().trim(),
+        timer: Number(r.timer) || 0,
+        // Evidence that any player can object to, and the host can strike from the record.
+        strikable: /^(y|yes|true|1)/i.test((r.strikable || '').trim()),
+        // For number answers (Anchor Trap): "lowest|highest|unit", like "0|50|years".
+        range: rangeOf(r.range),
         backup: r.backup || '',
         sources: splitList(r.sources),
       }

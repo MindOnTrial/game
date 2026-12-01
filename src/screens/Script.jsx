@@ -4,6 +4,7 @@ import { BRAIN_REGIONS } from '../content/brainRegions.js'
 import { PROFILE_TEXT } from '../content/profileText.js'
 import { parseQuestions } from '../games/Closing.jsx'
 import { splitChoice } from '../games/NowOrLater.jsx'
+import { splitLink, anchorNumber } from '../games/Extras.jsx'
 import { Loading } from '../components/Bits.jsx'
 
 const LENS = { facts: 'Facts', neuro: 'Brain', law: 'Law', vote: 'Vote' }
@@ -91,6 +92,18 @@ export default function Script({ caseId }) {
                   {s.options.map((o, k) => { const x = splitChoice(o); return <li key={k}>{x.now} <em>or</em> {x.later}: Now ____ Later ____</li> })}
                 </ol>
               )}
+              {s.heat === 'hot' && <p><strong>Hot round:</strong> count down {s.timer || 30} seconds out loud. Everyone votes at once by raising hands.</p>}
+              {s.heat === 'cold' && <p><strong>Cold round:</strong> no timer. Players vote privately in the Zoom chat, sent only to the host.</p>}
+              {s.strikable && <p><strong>Objection:</strong> any player may object. The host decides whether to strike this evidence. If struck, say: "Ignore this evidence."</p>}
+              {s.activity.game === 'anchor' && (
+                <p><strong>Anchor Trap:</strong> secretly send half the players (in a private Zoom chat) the number {anchorNumber(s, 'high')} and the other half {anchorNumber(s, 'low')}.
+                  Everyone writes a number from {s.range.min} to {s.range.max} {s.range.unit}. Compare the two halves: High ____ Low ____</p>
+              )}
+              {s.activity.game === 'lawlink' && (
+                <ul>{['In your brain', 'The law today', 'What should change'].map((h, k) => s.options[k] && <li key={k}><strong>{h}:</strong> {s.options[k]}</li>)}</ul>
+              )}
+              {s.activity.game === 'timeline' && <ul>{s.options.map((o, k) => <li key={k}>{o}</li>)}</ul>}
+              {s.activity.game === 'nextcase' && <ul>{s.options.map(splitLink).map((l, k) => <li key={k}>{l.label}{l.url ? ': ' + l.url : ''}</li>)}</ul>}
               {s.activity.game === 'feedback' && (
                 <ol className="script-choices">{parseQuestions(s.options).map((q, k) => <li key={k}>{q.q}</li>)}</ol>
               )}
@@ -104,7 +117,7 @@ export default function Script({ caseId }) {
       <section className="script-box script-break">
         <h2>Decision Profile list</h2>
         <p>{PROFILE_TEXT.note}</p>
-        {['peer', 'patience', 'mind'].map((g) => (
+        {['juror', 'peer', 'patience', 'mind'].map((g) => (
           <div key={g}>
             <h3>{PROFILE_TEXT[g].heading}</h3>
             <ul>

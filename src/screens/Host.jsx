@@ -6,6 +6,8 @@ import { Brand, ModeBadge, StepCard, VoteBars, Loading, Logo } from '../componen
 import Brain from '../components/Brain.jsx'
 import { StoplightLive, StoplightResults, StoplightCompare, NowLaterResults, VerdictShift } from '../games/Results.jsx'
 import { ProfileSummary } from '../games/Closing.jsx'
+import { useCountdown, HeatBanner, LawLink, Timeline, NextCase, StruckNote, AnchorResults, anchorText } from '../games/Extras.jsx'
+import { unlockSound, soundOn, setSoundOn, startCalm, stopCalm, startHeartbeat, stopHeartbeat, setHeartbeatRate } from '../lib/sound.js'
 
 // Steps where players answer on their device, then the host shows the results.
 const collects = (step) => step?.kind === 'vote' || step?.kind === 'game'
@@ -31,6 +33,11 @@ export default function Host({ code }) {
   }, [stepAnswers])
   const votedCount = stepAnswers.length
 
+  // Hot rounds: a countdown on the host screen. When it ends, voting closes by itself.
+  const hotActive = !!(step && step.kind === 'vote' && step.heat === 'hot' && step.timer && room?.phase === 'show')
+  const left = useCountdown(step?.id, step?.timer, hotActive)
+  const [sound, setSound] = useState(soundOn)
+
   const move = useCallback(async (nextStep, phase = 'show') => {
     setActionError(null)
     try { await store.setStep(code, hostKey, nextStep, phase) } catch (e) { setActionError(e.message) }
@@ -46,6 +53,24 @@ export default function Host({ code }) {
     if (collects(step) && room.phase === 'results') return move(room.step, 'show')
     if (room.step > -1) move(room.step - 1)
   }, [room, step, move])
+
+  useEffect(() => {
+    if (hotActive && left === 0) move(room.step, 'results')
+  }, [hotActive, left]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Sound: calm music most of the time, a heartbeat that speeds up in Hot rounds.
+  useEffect(() => {
+    if (!sound || !room || room.step < 0) { stopCalm(); stopHeartbeat(); return }
+    if (hotActive) {
+      stopCalm()
+      startHeartbeat(70)
+      if (left !== null && step.timer) setHeartbeatRate(70 + (1 - left / step.timer) * 80)
+    } else {
+      stopHeartbeat()
+      startCalm()
+    }
+  }, [sound, hotActive, left, room?.step]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { stopCalm(); stopHeartbeat() }, [])
 
   // Keyboard: right arrow or space goes forward, left arrow goes back.
   useEffect(() => {
@@ -74,7 +99,7 @@ export default function Host({ code }) {
 
   const showingResults = collects(step) && room.phase === 'results'
   // When results show, the brain steps aside so the graph gets the whole screen.
-  const showBrain = step?.brain?.length > 0 && !showingResults
+  const showBrain = step?.brain?.length > 0 && !showingResults && !hotActive
   const inLobby = room.step < 0
   const finished = room.step >= total
   const nextLabel = inLobby ? 'Start the game'
@@ -83,7 +108,7 @@ export default function Host({ code }) {
     : finished ? 'Done' : 'Next'
 
   return (
-    <div className="host">
+    <div className="host" onPointerDown={unlockSound} onKeyDown={unlockSound}>
       <header className="host-bar">
         <Brand small />
         <div className="host-code">Code: <strong>{code}</strong></div>
@@ -98,7 +123,15 @@ export default function Host({ code }) {
         {step && (
           <div className={showBrain ? 'with-brain' : ''}>
             <div>
-              <StepCard step={step} />
+              <StepCard
+                step={step.activity.game === 'anchor' ? { ...step, text: anchorText(step, null) } : step}
+                struck={step.strikable && room.phase === 'struck'}
+              />
+              {step.kind === 'vote' && step.heat && room.phase === 'show' && <HeatBanner step={step} left={left} />}
+              {step.strikable && <StrikeControls step={step} room={room} stepAnswers={stepAnswers} move={move} />}
+              {step.activity.game === 'lawlink' && <LawLink options={step.options} />}
+              {step.activity.game === 'timeline' && <Timeline options={step.options} />}
+              {step.activity.game === 'nextcase' && <NextCase options={step.options} forHost />}
               {collects(step) && (
                 <div className="host-vote">
                   <p className="voted">{votedCount} of {players.length} {step.kind === 'game' ? 'finished' : 'voted'}</p>
@@ -134,6 +167,9 @@ export default function Host({ code }) {
         <button className="btn secondary" onClick={back} disabled={inLobby}>Back</button>
         <span className="progress">{inLobby ? 'Lobby' : finished ? 'End' : 'Step ' + (room.step + 1) + ' of ' + total}</span>
         <button className="btn" onClick={next} disabled={finished}>{nextLabel}</button>
+        <button className="btn ghost" onClick={() => { const on = !sound; setSound(on); setSoundOn(on) }} aria-pressed={sound}>
+          {sound ? 'Sound: on' : 'Sound: off'}
+        </button>
         <button className="btn ghost" onClick={() => setShowPlayers((s) => !s)} aria-expanded={showPlayers}>
           {showPlayers ? 'Hide players' : 'Players and roles'}
         </button>
@@ -195,6 +231,15 @@ function PlayerPanel({ code, hostKey, caseData, players }) {
 
 function StepExtra({ step, room, counts, votedCount, stepAnswers, answers, players }) {
   const results = room.phase === 'results'
+  if (step.kind === 'vote' && step.heat === 'hot' && !results) {
+    // Hot round: everyone can see the votes as they come in.
+    return (
+      <>
+        <VoteBars options={step.options} counts={counts} total={votedCount} />
+        {step.shiftFrom && <ShiftSoFar before={answers.filter((a) => a.step_id === step.shiftFrom)} after={stepAnswers} />}
+      </>
+    )
+  }
   if (step.kind === 'vote' && step.shiftFrom) {
     const before = answers.filter((a) => a.step_id === step.shiftFrom)
     return results
@@ -205,6 +250,11 @@ function StepExtra({ step, room, counts, votedCount, stepAnswers, answers, playe
           <ShiftSoFar before={before} after={stepAnswers} />
         </>
       )
+  }
+  if (step.activity.game === 'anchor') {
+    return results
+      ? <AnchorResults step={step} answers={stepAnswers} />
+      : <p className="muted">Half of the players see a high number, half see a low one. Nobody knows which half they are in.</p>
   }
   if (step.kind === 'vote') {
     return results
@@ -233,4 +283,20 @@ function ShiftSoFar({ before, after }) {
   const both = after.filter((a) => b[a.player_id] !== undefined)
   const changed = both.filter((a) => b[a.player_id] !== a.value).length
   return <p className="shift-live">Verdict Shift so far: <strong>{changed}</strong> of {both.length} changed their mind</p>
+}
+
+// Strike From the Record: players press Objection on their device. The host decides to strike it.
+function StrikeControls({ step, room, stepAnswers, move }) {
+  const objections = stepAnswers.filter((a) => a.value === 'objection').length
+  const struck = room.phase === 'struck'
+  return (
+    <div className="host-vote strike-box">
+      {struck ? <StruckNote forHost /> : (
+        <p><strong>{objections}</strong> {objections === 1 ? 'objection' : 'objections'} so far.</p>
+      )}
+      <button className="btn secondary" onClick={() => move(room.step, struck ? 'show' : 'struck')}>
+        {struck ? 'Undo strike' : 'Strike from the record'}
+      </button>
+    </div>
+  )
 }

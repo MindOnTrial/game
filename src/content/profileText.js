@@ -18,5 +18,11 @@ export const PROFILE_TEXT = {
     changed: { emoji: '🔄', name: 'Open Mind', text: 'You changed your vote after new evidence. Being willing to update is a key skill for a judge.' },
     stayed: { emoji: '🪨', name: 'Steady', text: 'You kept your vote after new evidence. You held on to your first view.' },
   },
+  juror: {
+    heading: 'Your Juror Type',
+    changer: { emoji: '🔄', name: 'The Changer', text: 'New evidence moved you. You let the facts and the science change your verdict.' },
+    anchor: { emoji: '⚓', name: 'The Anchor', text: 'The first number you saw pulled your answer toward it. Judges and juries feel this pull too.' },
+    rock: { emoji: '🪨', name: 'The Rock', text: 'You held steady. New evidence and first numbers did not move your verdict.' },
+  },
   note: 'This profile is just for fun and learning. It is not a test or a diagnosis. Your brain is still growing, and every style has strengths.',
 }

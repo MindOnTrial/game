@@ -28,9 +28,10 @@ export function LensTag({ lens }) {
   return <span className={'lens lens-' + lens}>{LENS_NAMES[lens]}</span>
 }
 
-export function StepCard({ step }) {
+export function StepCard({ step, struck }) {
   return (
-    <section className="step-card" aria-live="polite">
+    <section className={'step-card' + (struck ? ' struck' : '')} aria-live="polite">
+      {struck && <span className="struck-stamp" aria-hidden="true">Stricken</span>}
       <div className="step-top">
         {step.act && <span className="act">{step.act}</span>}
         <LensTag lens={step.lens} />

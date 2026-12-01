@@ -3,6 +3,7 @@ import { useGame } from '../lib/useGame.js'
 import { go } from '../lib/router.js'
 import { Brand, ModeBadge, StepCard, Loading } from '../components/Bits.jsx'
 import Brain from '../components/Brain.jsx'
+import { LawLink, Timeline, NextCase, StruckNote, anchorText } from '../games/Extras.jsx'
 
 export default function Audience({ code }) {
   if (!code) return <PickRoom />
@@ -45,7 +46,11 @@ function Watch({ code }) {
           <p className="step-text">The game starts soon. Watch the main screen on Zoom.</p>
         </section>
       )}
-      {step && <StepCard step={step} />}
+      {step && <StepCard step={step.activity.game === 'anchor' ? { ...step, text: anchorText(step, null) } : step} struck={step.strikable && room.phase === 'struck'} />}
+      {step?.strikable && room.phase === 'struck' && <StruckNote forHost />}
+      {step?.activity?.game === 'lawlink' && <LawLink options={step.options} />}
+      {step?.activity?.game === 'timeline' && <Timeline options={step.options} />}
+      {step?.activity?.game === 'nextcase' && <NextCase options={step.options} />}
       {step?.brain?.length > 0 && !step.brain.includes('jury') && <Brain lit={step.brain} compact />}
       {step?.kind === 'game' && (
         <p className="muted">{room.phase === 'results' ? 'Look at the main screen for the results.' : 'The players are playing a mini game now.'}</p>

@@ -14,7 +14,7 @@ export function ProfileCard({ steps, answers, nickname }) {
       {items.length === 0 && <p>You did not play all the games tonight, so we cannot make your profile. Next time!</p>}
       <ul className="profile-list">
         {items.map((it) => (
-          <li key={it.group}>
+          <li key={it.group} className={it.group === 'juror' ? 'juror-type' : ''}>
             <span className="profile-emoji" aria-hidden="true">{it.emoji}</span>
             <span>
               <span className="profile-heading">{it.heading}</span>
@@ -38,7 +38,7 @@ export function ProfileSummary({ steps, answers, players }) {
     tally[k] = tally[k] || { ...it, n: 0 }
     tally[k].n++
   }))
-  const groups = ['peer', 'patience', 'mind']
+  const groups = ['juror', 'peer', 'patience', 'mind']
   return (
     <div className="profile-summary">
       {groups.map((g) => {

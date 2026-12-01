@@ -454,3 +454,65 @@ body[data-device='phone'] .lobby .logo-big { width: 90px; }
   .cert-print { display: block; }
   .cert-print .certificate { break-after: page; box-shadow: none; }
 }
+
+/* Hot and Cold rounds */
+.heat { border-radius: 14px; padding: 0.6rem 1rem; margin: 0.8rem 0; font-size: 1.05em; }
+.heat p { margin: 0.2em 0; }
+.heat-hot { background: #fff1e6; border: 3px solid #D55E00; }
+.heat-cold { background: #e8f2fa; border: 3px solid #0072B2; }
+.countdown { height: 0.8em; background: #fbd8bf; border-radius: 999px; overflow: hidden; margin: 0.3em 0; }
+.countdown span { display: block; height: 100%; background: #D55E00; transition: width 0.25s linear; }
+.countdown-num { font-weight: 800; font-size: 1.3em; }
+.host .heat { font-size: clamp(1.1rem, 1.8vw, 2.2rem); }
+
+/* Strike From the Record */
+.step-card.struck { position: relative; }
+.step-card.struck .step-text { text-decoration: line-through; text-decoration-thickness: 3px; color: var(--muted); }
+.struck-stamp {
+  position: absolute; right: 1.2rem; top: 1rem; transform: rotate(-10deg);
+  border: 4px solid #a01010; color: #a01010; font-family: var(--serif); font-weight: 800;
+  text-transform: uppercase; padding: 0.1em 0.5em; font-size: 1.3em; border-radius: 6px; background: rgba(255, 255, 255, 0.85);
+}
+.struck-note { background: #fbe9e9; border-left: 6px solid #a01010; padding: 0.6em 0.9em; border-radius: 8px; }
+.btn.objection-btn { width: 100%; background: #a01010; border-color: #a01010; font-size: 1.5rem; margin: 0.5rem 0; }
+.btn.objection-btn:hover:not(:disabled) { background: #7d0c0c; border-color: #7d0c0c; }
+.strike-box { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.strike-box p { margin: 0; }
+
+/* Law Link */
+.lawlink { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin: 0.8rem 0; }
+.lawlink-part { background: rgba(255, 255, 255, 0.9); border-radius: 14px; padding: 0.7rem 1rem; border-top: 6px solid var(--neuro); }
+.lawlink-1 { border-top-color: var(--law); }
+.lawlink-2 { border-top-color: var(--purple); }
+.lawlink-label { display: block; font-size: 0.8em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.lawlink-part p { margin: 0.3em 0 0; }
+.host .lawlink { font-size: clamp(1rem, 1.6vw, 2rem); }
+body[data-device='phone'] .lawlink { grid-template-columns: 1fr; }
+
+/* Ten Years Later */
+.timeline { list-style: none; padding: 0 0 0 1.4rem; margin: 0.8rem 0; border-left: 4px solid var(--purple); }
+.timeline li { position: relative; margin: 0 0 0.8rem; padding-left: 0.6rem; }
+.timeline li::before { content: ''; position: absolute; left: -1.95rem; top: 0.35em; width: 1rem; height: 1rem; border-radius: 50%; background: var(--purple); border: 3px solid #fff; }
+.tl-when { display: block; font-family: var(--serif); font-weight: 700; color: var(--purple-dark); }
+.host .timeline { font-size: clamp(1.1rem, 1.8vw, 2.2rem); }
+
+/* Next Case */
+.nextcase { margin: 0.8rem 0; }
+.nextcase-lock { font-weight: 700; }
+.nextcase-links { display: grid; gap: 0.6rem; }
+.nextcase-btn { text-align: center; text-decoration: none; }
+.nextcase-btn small { display: block; font-weight: 400; font-size: 0.75em; }
+.host .nextcase-links { grid-template-columns: repeat(3, 1fr); font-size: clamp(1rem, 1.5vw, 1.8rem); }
+
+/* Anchor Trap */
+.anchor-says { font-family: var(--serif); font-size: 1.35rem; font-weight: 700; }
+.anchor-value { font-size: 1.4em; color: var(--purple-dark); }
+.anchor input[type='range'] { width: 100%; height: 2.2rem; accent-color: var(--purple); }
+.anchor-scale { display: flex; justify-content: space-between; color: var(--muted); font-weight: 600; margin-bottom: 0.6rem; }
+.anchor-n { grid-column: 1 / -1; margin-top: -0.3em; }
+
+/* Juror Type */
+.profile-list li.juror-type { background: var(--purple); color: #fff; }
+.profile-list li.juror-type .profile-heading { color: #e9defa; }
+.profile-list li.juror-type .profile-name { font-size: 1.8rem; color: #fff; }
+.profile-summary { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
