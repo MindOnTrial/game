@@ -1,7 +1,7 @@
 import { parseCsv } from './csv.js'
 
 // Mini games that players play on their own device. More are added in later builds.
-const GAMES = ['stoplight', 'nowlater', 'feedback', 'anchor']
+const GAMES = ['stoplight', 'nowlater', 'feedback', 'anchor', 'ruling']
 
 const splitList = (v) => (v ? v.split('|').map((x) => x.trim()).filter(Boolean) : [])
 
@@ -39,7 +39,8 @@ export function buildCase(rows) {
         id: r.id,
         act: r.act,
         lens: r.lens,
-        kind: GAMES.includes(activityOf(r).game) && activityOf(r).mode !== 'compare' ? 'game' : r.lens === 'vote' ? 'vote' : 'card',
+        kind: (GAMES.includes(activityOf(r).game) && activityOf(r).mode !== 'compare') || (activityOf(r).game === 'memory' && activityOf(r).mode === 'ask')
+          ? 'game' : r.lens === 'vote' ? 'vote' : 'card',
         activity: activityOf(r),
         brain: r.brain ? r.brain.split('|').map((b) => b.trim().toLowerCase()).filter(Boolean) : [],
         title: r.title,
@@ -54,6 +55,11 @@ export function buildCase(rows) {
         strikable: /^(y|yes|true|1)/i.test((r.strikable || '').trim()),
         // For number answers (Anchor Trap): "lowest|highest|unit", like "0|50|years".
         range: rangeOf(r.range),
+        // Memory Trap: the correct choice. Unreliable Witness reveal: the id of the witness card (ref).
+        answer: (r.answer || '').trim(),
+        ref: (r.ref || '').trim(),
+        // Predict the Jury: audience members guess which answer will win this vote.
+        predict: /^(y|yes|true|1)/i.test((r.predict || '').trim()),
         backup: r.backup || '',
         sources: splitList(r.sources),
       }
@@ -62,8 +68,11 @@ export function buildCase(rows) {
   const sources = rows
     .filter((r) => r.type === 'source')
     .map((r) => ({ num: r.id, citation: r.title, url: r.text }))
+  // Secret Brain Cards: private cards for the accused (rows with type "secret").
+  const secrets = rows.filter((r) => r.type === 'secret').map((r) => ({ id: r.id, title: r.title, text: r.text }))
   return {
     id: info.id,
+    secrets,
     sources,
     caseSources: splitList(info.sources),
     title: info.title,

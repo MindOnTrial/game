@@ -5,6 +5,7 @@ import { PROFILE_TEXT } from '../content/profileText.js'
 import { parseQuestions } from '../games/Closing.jsx'
 import { splitChoice } from '../games/NowOrLater.jsx'
 import { splitLink, anchorNumber } from '../games/Extras.jsx'
+import { splitQA } from '../games/Batch2.jsx'
 import { Loading } from '../components/Bits.jsx'
 
 const LENS = { facts: 'Facts', neuro: 'Brain', law: 'Law', vote: 'Vote' }
@@ -104,6 +105,20 @@ export default function Script({ caseId }) {
               )}
               {s.activity.game === 'timeline' && <ul>{s.options.map((o, k) => <li key={k}>{o}</li>)}</ul>}
               {s.activity.game === 'nextcase' && <ul>{s.options.map(splitLink).map((l, k) => <li key={k}>{l.label}{l.url ? ': ' + l.url : ''}</li>)}</ul>}
+              {s.activity.game === 'memory' && s.activity.mode === 'show' && <p><strong>Memory Trap:</strong> share the picture on screen for {s.timer || 5} seconds, then hide it. Picture: {s.options[0]}</p>}
+              {s.activity.game === 'memory' && s.activity.mode === 'ask' && (
+                <p><strong>Memory question.</strong> Choices: {s.options.join(', ')}. Right answer: <strong>{s.answer}</strong>. Count right answers: ____ of ____</p>
+              )}
+              {s.activity.game === 'witness' && s.activity.mode !== 'reveal' && (
+                <><p><strong>Unreliable Witness:</strong> read version 1 now. Each time someone asks to hear it again, read the next version, without saying it changed.</p>
+                  <ol>{s.options.map((o, k) => <li key={k}>{o}</li>)}</ol></>
+              )}
+              {s.activity.game === 'witness' && s.activity.mode === 'reveal' && <p><strong>Reveal:</strong> read all versions of the statement out loud. Did anyone notice the changes?</p>}
+              {s.activity.game === 'expert' && (
+                <ol>{s.options.map(splitQA).map((x, k) => <li key={k}><strong>{x.q}</strong> {x.a}</li>)}</ol>
+              )}
+              {s.activity.game === 'ruling' && <p><strong>Write the Ruling:</strong> players write a short ruling on paper or in the Zoom chat. Read two or three out loud.</p>}
+              {s.predict && <p><strong>Predict the Jury:</strong> before the vote, the audience types its guess in the Zoom chat.</p>}
               {s.activity.game === 'feedback' && (
                 <ol className="script-choices">{parseQuestions(s.options).map((q, k) => <li key={k}>{q.q}</li>)}</ol>
               )}
@@ -113,6 +128,13 @@ export default function Script({ caseId }) {
           </div>
         )
       })}
+
+      {c.secrets.length > 0 && (
+        <section className="script-box">
+          <h2>Secret Brain Cards (give these privately to the accused)</h2>
+          <ul>{c.secrets.map((x) => <li key={x.id}><strong>{x.title}:</strong> {x.text}</li>)}</ul>
+        </section>
+      )}
 
       <section className="script-box script-break">
         <h2>Decision Profile list</h2>

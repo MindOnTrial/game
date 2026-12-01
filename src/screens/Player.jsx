@@ -8,6 +8,7 @@ import Brain from '../components/Brain.jsx'
 import Stoplight, { readStoplight, STOPLIGHT_ROUNDS } from '../games/Stoplight.jsx'
 import NowOrLater from '../games/NowOrLater.jsx'
 import { ProfileCard, PassportCard, FeedbackForm } from '../games/Closing.jsx'
+import { MemoryFlash, MemoryAsk, WitnessStatement, WitnessReveal, SecretCards, ExpertPick, RulingWrite } from '../games/Batch2.jsx'
 import { useCountdown, HeatBanner, LawLink, Timeline, NextCase, StruckNote, AnchorPlay, anchorText, anchorGroup } from '../games/Extras.jsx'
 
 function useMe(code, room) {
@@ -95,6 +96,25 @@ export default function Player({ code }) {
         votes[step.id] === 'objection'
           ? <p className="game-box" role="status">You objected. The judge decides if this evidence stays.</p>
           : <button className="btn big objection-btn" onClick={() => save(step.id, 'objection')}>Objection!</button>
+      )}
+      {room.step >= 0 && me.role === 'accused' && caseData.secrets.length > 0 && (
+        <SecretCards
+          secrets={caseData.secrets}
+          revealed={caseData.secrets.filter((x) => votes['secret:' + x.id] === 'reveal').map((x) => x.id)}
+          onReveal={(id) => save('secret:' + id, 'reveal')}
+        />
+      )}
+      {step?.activity?.game === 'memory' && step.activity.mode === 'show' && <MemoryFlash step={step} />}
+      {step?.kind === 'game' && step.activity.game === 'memory' && (
+        <MemoryAsk step={step} closed={closed} saved={votes[step.id]} onSave={(v) => save(step.id, v)} />
+      )}
+      {step?.activity?.game === 'witness' && step.activity.mode !== 'reveal' && <WitnessStatement step={step} />}
+      {step?.activity?.game === 'witness' && step.activity.mode === 'reveal' && (
+        <WitnessReveal versions={caseData.steps.find((x) => x.id === step.ref)?.options || []} />
+      )}
+      {step?.activity?.game === 'expert' && <ExpertPick step={step} phase={room.phase} saved={votes[step.id]} onSave={(v) => save(step.id, v)} />}
+      {step?.kind === 'game' && step.activity.game === 'ruling' && (
+        <RulingWrite key={step.id} step={step} closed={closed} saved={votes[step.id]} onSave={(v) => save(step.id, v)} />
       )}
       {step?.activity?.game === 'lawlink' && <LawLink options={step.options} />}
       {step?.activity?.game === 'timeline' && <Timeline options={step.options} />}

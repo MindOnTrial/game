@@ -7,6 +7,7 @@ import Brain from '../components/Brain.jsx'
 import { StoplightLive, StoplightResults, StoplightCompare, NowLaterResults, VerdictShift } from '../games/Results.jsx'
 import { ProfileSummary } from '../games/Closing.jsx'
 import { useCountdown, HeatBanner, LawLink, Timeline, NextCase, StruckNote, AnchorResults, anchorText } from '../games/Extras.jsx'
+import { MemoryFlash, MemoryResults, WitnessReveal, RevealedSecrets, ExpertHost, RulingsHost, PredictResult } from '../games/Batch2.jsx'
 import { unlockSound, soundOn, setSoundOn, startCalm, stopCalm, startHeartbeat, stopHeartbeat, setHeartbeatRate } from '../lib/sound.js'
 
 // Steps where players answer on their device, then the host shows the results.
@@ -15,13 +16,16 @@ const collects = (step) => step?.kind === 'vote' || step?.kind === 'game'
 export default function Host({ code }) {
   const hostKey = localStorage.getItem('mot_host_' + code)
   const { room, caseData, step, error } = useGame(code)
-  const [players, setPlayers] = useState([])
+  const [people, setPeople] = useState([])
+  // Audience members join to make predictions. They are not players.
+  const players = useMemo(() => people.filter((p) => p.role !== 'audience'), [people])
+  const watchers = people.length - players.length
   const [answers, setAnswers] = useState([])
   const [showPlayers, setShowPlayers] = useState(false)
   const [actionError, setActionError] = useState(null)
 
   // Only the host screen listens to players and votes. Players never get every vote.
-  useEffect(() => (hostKey ? store.watchPlayers(code, setPlayers) : undefined), [code, hostKey])
+  useEffect(() => (hostKey ? store.watchPlayers(code, setPeople) : undefined), [code, hostKey])
   useEffect(() => (hostKey ? store.watchAnswers(code, setAnswers) : undefined), [code, hostKey])
 
   const total = caseData?.steps.length || 0
@@ -112,13 +116,14 @@ export default function Host({ code }) {
       <header className="host-bar">
         <Brand small />
         <div className="host-code">Code: <strong>{code}</strong></div>
-        <div className="host-count">{players.length} {players.length === 1 ? 'player' : 'players'}</div>
+        <div className="host-count">{players.length} {players.length === 1 ? 'player' : 'players'}{watchers > 0 ? ', ' + watchers + ' watching' : ''}</div>
         {caseData.status === 'draft' && <div className="draft-badge">Draft case text: not checked yet</div>}
         {caseData.status === 'review' && <div className="draft-badge">Sources added: waiting for team review</div>}
         <ModeBadge />
       </header>
 
       <main className={'host-stage' + (showingResults ? ' compact' : '')}>
+        {!inLobby && <RevealedSecrets secrets={caseData.secrets} answers={answers} />}
         {inLobby && <Lobby code={code} caseData={caseData} players={players} />}
         {step && (
           <div className={showBrain ? 'with-brain' : ''}>
@@ -130,6 +135,14 @@ export default function Host({ code }) {
               {step.kind === 'vote' && step.heat && room.phase === 'show' && <HeatBanner step={step} left={left} />}
               {step.strikable && <StrikeControls step={step} room={room} stepAnswers={stepAnswers} move={move} />}
               {step.activity.game === 'lawlink' && <LawLink options={step.options} />}
+              {step.activity.game === 'memory' && step.activity.mode === 'show' && <MemoryFlash step={step} />}
+              {step.activity.game === 'witness' && step.activity.mode !== 'reveal' && (
+                <p className="host-vote muted">Players: read the witness statement on your own device.</p>
+              )}
+              {step.activity.game === 'witness' && step.activity.mode === 'reveal' && (
+                <WitnessReveal versions={caseData.steps.find((x) => x.id === step.ref)?.options || []} />
+              )}
+              {step.activity.game === 'expert' && <ExpertHost step={step} phase={room.phase} stepAnswers={stepAnswers} move={move} room={room} />}
               {step.activity.game === 'timeline' && <Timeline options={step.options} />}
               {step.activity.game === 'nextcase' && <NextCase options={step.options} forHost />}
               {collects(step) && (
@@ -243,13 +256,19 @@ function StepExtra({ step, room, counts, votedCount, stepAnswers, answers, playe
   if (step.kind === 'vote' && step.shiftFrom) {
     const before = answers.filter((a) => a.step_id === step.shiftFrom)
     return results
-      ? <VerdictShift options={step.options} beforeAnswers={before} afterAnswers={stepAnswers} />
+      ? <><VerdictShift options={step.options} beforeAnswers={before} afterAnswers={stepAnswers} />{step.predict && <PredictResult step={step} counts={counts} answers={answers} />}</>
       : (
         <>
           <ul className="option-list">{step.options.map((o) => <li key={o}>{o}</li>)}</ul>
           <ShiftSoFar before={before} after={stepAnswers} />
         </>
       )
+  }
+  if (step.activity.game === 'memory') {
+    return results ? <MemoryResults step={step} answers={stepAnswers} /> : <ul className="option-list">{step.options.map((o) => <li key={o}>{o}</li>)}</ul>
+  }
+  if (step.activity.game === 'ruling') {
+    return <RulingsHost stepAnswers={stepAnswers} players={players} />
   }
   if (step.activity.game === 'anchor') {
     return results
@@ -258,7 +277,7 @@ function StepExtra({ step, room, counts, votedCount, stepAnswers, answers, playe
   }
   if (step.kind === 'vote') {
     return results
-      ? <VoteBars options={step.options} counts={counts} total={votedCount} />
+      ? <><VoteBars options={step.options} counts={counts} total={votedCount} />{step.predict && <PredictResult step={step} counts={counts} answers={answers} />}</>
       : <ul className="option-list">{step.options.map((o) => <li key={o}>{o}</li>)}</ul>
   }
   if (step.activity.game === 'stoplight') {

@@ -516,3 +516,43 @@ body[data-device='phone'] .lawlink { grid-template-columns: 1fr; }
 .profile-list li.juror-type .profile-heading { color: #e9defa; }
 .profile-list li.juror-type .profile-name { font-size: 1.8rem; color: #fff; }
 .profile-summary { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+
+/* Memory Trap */
+.memory-flash { margin: 0.8rem 0; text-align: center; }
+.memory-flash img { width: 100%; max-height: 55vh; object-fit: contain; border-radius: 12px; border: 4px solid var(--ink); }
+.memory-flash figcaption { font-weight: 800; font-size: 1.4em; }
+.memory-gone { background: var(--ink); color: #fff; border-radius: 12px; padding: 2rem 1rem; text-align: center; font-size: 1.4em; font-weight: 700; margin: 0.8rem 0; }
+
+/* Unreliable Witness */
+.witness-text { font-family: var(--serif); font-size: 1.2rem; background: var(--cream); border-left: 5px solid var(--purple); margin: 0.8rem 0; padding: 0.8rem 1rem; border-radius: 8px; }
+.witness-versions { padding-left: 0; list-style: none; display: grid; gap: 0.6rem; margin: 0.8rem 0; }
+.witness-versions li { background: rgba(255, 255, 255, 0.9); border-radius: 12px; padding: 0.6rem 1rem; }
+.host .witness-versions { font-size: clamp(1rem, 1.6vw, 2rem); }
+
+/* Secret Brain Cards */
+.secret-panel { background: #2b1d45; color: #fff; border-radius: 16px; padding: 0.8rem 1rem; margin: 1rem 0; }
+.secret-panel h3 { color: #fff; margin: 0.2em 0; }
+.secret-card { background: rgba(255, 255, 255, 0.12); border-radius: 12px; padding: 0.6rem 0.8rem; margin: 0.6rem 0; }
+.secret-card.secret-shown { opacity: 0.7; }
+.secret-card p { margin: 0.3em 0; }
+.secret-reveal { background: #2b1d45; color: #fff; border-radius: 14px; padding: 0.6rem 1.2rem; margin: 0.6rem 0; font-size: clamp(1rem, 1.6vw, 1.9rem); }
+.secret-reveal p { margin: 0.2em 0; }
+
+/* Question the Expert */
+.expert-answer { background: #fff; border: 3px solid var(--purple); border-radius: 14px; padding: 0.7rem 1rem; margin: 0.6rem 0; }
+.expert-q { font-weight: 700; margin: 0; }
+.expert-a { margin: 0.4em 0 0; font-size: 1.1em; }
+.expert-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.expert-list li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: rgba(255, 255, 255, 0.8); border-radius: 12px; padding: 0.4rem 0.8rem; }
+
+/* Write the Ruling */
+.ruling textarea { width: 100%; font: inherit; padding: 0.7em; border-radius: 10px; border: 2px solid #b9aed0; }
+.ruling-featured { font-family: var(--serif); font-size: clamp(1.2rem, 2vw, 2.4rem); background: #fff; border-left: 8px solid var(--purple); padding: 1rem 1.4rem; border-radius: 12px; margin: 0.6rem 0; }
+.ruling-featured footer { font-family: var(--sans); font-size: 0.6em; color: var(--muted); margin-top: 0.5em; }
+.ruling-list { list-style: none; padding: 0; max-height: 40vh; overflow: auto; }
+.ruling-list li { background: #fff; border-radius: 10px; padding: 0.5rem 0.8rem; margin-bottom: 0.5rem; font-size: 1rem; }
+.rulings details summary { cursor: pointer; font-weight: 700; }
+
+/* Predict the Jury */
+.predict-result { font-weight: 600; margin-top: 0.5em; }
+.host .memory-flash img { max-height: 44vh; }

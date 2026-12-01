@@ -23,7 +23,8 @@ This is **Phase 1, weeks of December 7, 14, and 21**: rooms, roles, the case pla
 15. **Backup script.** A printable script of the whole event, made from the Case File. See "Print the backup script" below.
 
 16. **Stage 1 features, batch 1.** Hot and Cold rounds with a heartbeat, Strike From the Record, Anchor Trap, Law Link cards, Ten Years Later, the Next Case teaser with Join buttons, and Juror Types. They are off unless a Case File turns them on. Try them with the case **Feature Demo (practice only)**. See CASE_FILE_GUIDE.md.
-17. **Sound.** Calm music and a heartbeat in Hot rounds, on the host screen. Turn it on or off with the **Sound** button. To let players hear it, tick **Share sound** when you share your screen in Zoom.
+17. **Stage 1 features, batch 2.** Memory Trap, Unreliable Witness, Secret Brain Cards, Question the Expert, Write the Ruling, and Predict the Jury. Also off unless a Case File turns them on. **Database update needed:** run the newest `supabase/schema.sql` once in the Supabase SQL Editor (it allows longer answers, for rulings).
+18. **Sound.** Calm music and a heartbeat in Hot rounds, on the host screen. Turn it on or off with the **Sound** button. To let players hear it, tick **Share sound** when you share your screen in Zoom.
 
 ## Coming next
 

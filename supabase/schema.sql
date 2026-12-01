@@ -34,12 +34,15 @@ create table if not exists answers (
   room_code text not null references rooms(code) on delete cascade,
   player_id uuid not null references players(id) on delete cascade,
   step_id text not null,
-  value text not null check (char_length(value) <= 200),
+  value text not null check (char_length(value) <= 1500),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (player_id, step_id)
 );
 create index if not exists answers_room on answers(room_code);
+-- Update for older databases: allow longer answers, for Write the Ruling (up to 1500 letters).
+alter table answers drop constraint if exists answers_value_check;
+alter table answers add constraint answers_value_check check (char_length(value) <= 1500);
 
 -- 4. Feedback: answers to the three end questions (used in a later build)
 create table if not exists feedback (
