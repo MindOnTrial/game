@@ -285,7 +285,7 @@ function QuestionView({ step, phase, playing, left, stepAnswers, players, steps,
       <p className="ahost-big">{step.question}</p>
       {step.type === 'vote' && !res && <p className="c-dim">Vote what YOU really think. Your vote never costs points.</p>}
       {playing && <TimerBar left={left} total={step.timer} />}
-      <p className="px c-green" style={{ fontSize: 14 }}>{total}/{players.length} LOCKED IN</p>
+      {!res && <p className="px c-green" style={{ fontSize: 14 }}>{total}/{players.length} LOCKED IN</p>}
       {(!res || step.type === 'predict') && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(' + options.length + ',1fr)', gap: 16 }}>
           {options.map((o, i) => <ArcadeButton key={o} letter={LETTERS[i]} label={o} index={i} disabled />)}
