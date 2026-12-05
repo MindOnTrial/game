@@ -212,14 +212,14 @@
 .boss-svg { width: min(340px, 100%); height: auto; filter: drop-shadow(0 0 18px rgba(255, 45, 111, .6)); animation: abob 1s ease-in-out infinite alternate; }
 .boss-hurt .boss-svg { animation: abob 1s ease-in-out infinite alternate, ahurt .3s; }
 @keyframes ahurt { 50% { filter: brightness(3) drop-shadow(0 0 18px #fff); } }
-.boss-down .boss-svg { filter: grayscale(1); transform: rotate(80deg) translateY(30px); animation: none; transition: transform .8s; }
+.boss-down .boss-svg { filter: grayscale(1); opacity: .6; transform: rotate(12deg) translateY(8px); animation: none; transition: transform .8s; }
 .boss-name { color: var(--apink); font-size: 16px; margin: 6px 0; text-shadow: 0 0 10px var(--apink); }
 .hpbar { height: 26px; border: 4px solid #fff; border-radius: 6px; background: #2a0b1a; overflow: hidden; max-width: 380px; margin: 0 auto; }
 .hpbar span { display: block; height: 100%; background: linear-gradient(90deg, #ff2d6f, #ffc23a); transition: width .4s; }
 .boss-hp { font-size: 13px; margin: 6px 0 0; }
 .boss-q { position: relative; min-height: 150px; display: flex; align-items: center; overflow: hidden; }
-.stamp-hit { background: rgba(61, 255, 143, .85) !important; color: #08331a !important; }
-.stamp-miss { background: rgba(255, 79, 163, .85) !important; }
+.stamp-hit { background: rgba(61, 255, 143, .96) !important; color: #08331a !important; }
+.stamp-miss { background: rgba(255, 79, 163, .96) !important; }
 .tf { justify-content: center; font-family: 'Press Start 2P', monospace; font-size: 18px; min-height: 100px; margin-top: 16px; }
 .coin.allin { border-color: var(--apink); color: var(--apink); }
 .coin.allin.on { background: #4a0d2a; box-shadow: 0 5px 0 #6a1238, 0 0 16px rgba(255, 79, 163, .7); }

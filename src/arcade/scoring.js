@@ -192,7 +192,7 @@ export function shiftOf(st, answers) {
 
 // BOSS BATTLE: every right answer from anyone in the room is one hit.
 export function bossResult(st, stepAnswers, playerCount) {
-  const hp = Math.max(4, Math.round(Math.max(1, playerCount) * st.questions.length * 0.6))
+  const hp = Math.max(4, Math.round(Math.max(1, playerCount) * st.questions.length * 0.75))
   let hits = 0
   stepAnswers.forEach((a) => { const ans = readJSON(a.value)?.ans || []; ans.slice(0, st.questions.length).forEach((x, k) => { if (x === st.questions[k].a) hits += 1 }) })
   return { hp, hits, left: Math.max(0, hp - hits), defeated: hits >= hp }
