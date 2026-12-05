@@ -10,6 +10,7 @@ import { keyOf, readJSON, driveResult, compareResult } from './scoring.js'
 import { DrivePlay } from './Drive.jsx'
 import { WirePlay, WireAnswer } from './Wire.jsx'
 import { ObjectionPlay, ObjectionKey, DecryptPlay } from './Court.jsx'
+import { BossPlay, WagerPlay } from './Boss.jsx'
 import { sfx, unlockSfx, sfxOn, setSfxOn } from './sfx.js'
 import { ArcadeButton, BigButton, TimerBar, Avatar, PixelBrain, Confetti, Sources, Typewriter } from './ui.jsx'
 import { HuntPlay } from './Hunt.jsx'
@@ -57,11 +58,11 @@ export default function ArcadePlayer({ code }) {
   const [party, setParty] = useState(null)
   useEffect(() => {
     if (!resKey || !my) return
-    if (['hunt', 'vote', 'quiz', 'drive', 'wire', 'objection', 'decrypt'].includes(step.type)) {
+    if (['hunt', 'vote', 'quiz', 'drive', 'wire', 'objection', 'decrypt', 'boss', 'bosswager'].includes(step.type)) {
       if (delta > 0) { sfx.correct(); if (streak >= 2) setTimeout(sfx.streak, 400); setParty(resKey) } else if (delta < 0 || step.type === 'quiz') sfx.wrong()
     }
   }, [resKey]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (step?.type === 'complete') { sfx.levelUp(); setParty('done' + step.id) } }, [step?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (step?.type === 'complete' || step?.type === 'final') { sfx.levelUp(); setParty('done' + step.id) } }, [step?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <div className="arcade"><p>{error}</p></div>
   if (!room || !caseData || !me) return <div className="arcade"><p className="px" style={{ padding: 30 }}>LOADING...</p></div>
@@ -161,6 +162,33 @@ export default function ArcadePlayer({ code }) {
             {playing && <TimerBar left={left} total={step.timer} />}
             {!res && <DecryptPlay key={step.id} step={step} closed={res} saved={mine[step.id]} onSave={(v) => save(step.id, v)} seed={me.id} startedAt={startedAt.current} />}
             {res && <div className="ap-result pop">{my && pts(delta)}<div className="term" style={{ textAlign: 'left' }}><p className="term-head">&gt; ACCESS GRANTED</p><p>{step.before} <b className="c-green">{step.words[0]}</b> {step.join} <b className="c-green">{step.words[1]}</b> {step.after}</p></div></div>}
+          </div>
+        )}
+        {step?.type === 'boss' && (
+          <div>
+            <p className="px glow c-purple" style={{ fontSize: 13, margin: '0 0 6px' }}>FINAL BOSS</p>
+            {!res && <><p style={{ margin: '0 0 4px' }}>{step.prompt}</p>{playing && <TimerBar left={left} total={step.timer} />}
+              <BossPlay key={step.id} step={step} closed={res} saved={mine[step.id]} onSave={(v) => save(step.id, v)} startedAt={startedAt.current} /></>}
+            {res && <div className="ap-result pop">{my && pts(delta)}<p className="c-dim">Look at the big screen!</p></div>}
+          </div>
+        )}
+        {step?.type === 'bosswager' && (() => { const v = readJSON(mine[step.id] || ''); return (
+          <div>
+            <p className="px glow c-purple" style={{ fontSize: 13, margin: '0 0 6px' }}>{step.title.toUpperCase()}</p>
+            <p className="ap-q">{step.question}</p>
+            {playing && <TimerBar left={left} total={step.timer} />}
+            {!res && <WagerPlay step={step} score={score} saved={mine[step.id]} playing={playing} onSave={(x) => save(step.id, JSON.stringify(x))} />}
+            {res && <div className="ap-result pop">
+              <p className={'px glow ' + (v?.pick === step.answer ? 'c-green' : 'c-pink')} style={{ fontSize: 20 }}>{!v ? 'NO BET' : v.pick === step.answer ? 'YOU WON THE BET!' : 'YOU LOST THE BET!'}</p>
+              {my && v && pts(delta)}<p>Answer: <b className="c-green">{step.options[step.answer]}</b></p></div>}
+          </div>) })()}
+        {step?.type === 'final' && (
+          <div className="ap-center pop">
+            <p className="px glow c-amber" style={{ fontSize: 16 }}>{rank === 1 ? '👑 CHAMPION! 👑' : 'GAME OVER'}</p>
+            <Avatar id={me.id} size={90} />
+            <p className="px" style={{ fontSize: 14 }}>FINAL RANK #{rank || '?'}</p>
+            <p className="px ap-pts">{score} PTS</p>
+            <p className="c-dim">{step.next}</p>
           </div>
         )}
         {step?.type === 'clues' && (() => { const hunt = steps.find((x) => x.id === step.of); const got = readJSON(mine[hunt.id] || '')?.found || []; return (

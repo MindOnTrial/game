@@ -65,6 +65,25 @@ export function computeBoard(steps, answers, players, resolvedUpTo) {
         event(a.player_id, Math.max(0, 200 * ok - 50 * (v.miss || 0)) + (all ? Math.round(400 * Math.max(0, 1 - v.ms / limit)) : 0), all)
       })
     }
+    if (st.type === 'boss') {
+      const limit = (st.timer || 35) * 1000
+      const b = bossResult(st, by[st.id] || [], people.length)
+      ;(by[st.id] || []).forEach((a) => {
+        const v = readJSON(a.value); if (!v) return
+        const ans = (v.ans || []).slice(0, st.questions.length)
+        const right = ans.filter((x, k) => x === st.questions[k].a).length
+        const all = right === st.questions.length
+        event(a.player_id, 100 * right + (all ? Math.round(300 * Math.max(0, 1 - v.ms / limit)) : 0) + (b.defeated && ans.length ? 500 : 0), right >= Math.ceil(st.questions.length * 0.75))
+      })
+    }
+    if (st.type === 'bosswager') {
+      ;(by[st.id] || []).forEach((a) => {
+        const v = readJSON(a.value); const s = state[a.player_id]; if (!v || !s) return
+        const w = Math.round(s.score * Math.min(1, Math.max(0, v.pct || 0)))
+        const ok = v.pick === st.answer
+        event(a.player_id, ok ? w : -w, ok)
+      })
+    }
     if (st.type === 'objection') {
       ;(by[st.id] || []).forEach((a) => {
         const v = readJSON(a.value); if (!v) return
@@ -122,9 +141,9 @@ export function computeBoard(steps, answers, players, resolvedUpTo) {
   return { board, ranked, accuracy: tries ? right / tries : 0, levelAcc, lastEventStep }
 }
 
-export const EVENT_TYPES = ['hunt', 'vote', 'quiz', 'drive', 'compare', 'wire', 'objection', 'decrypt']
+export const EVENT_TYPES = ['hunt', 'vote', 'quiz', 'drive', 'compare', 'wire', 'objection', 'decrypt', 'boss', 'bosswager']
 // Steps where phones save progress as they go; a player counts as finished only when done is true.
-export const PROGRESSIVE = ['hunt', 'drive', 'wire', 'objection', 'decrypt']
+export const PROGRESSIVE = ['hunt', 'drive', 'wire', 'objection', 'decrypt', 'boss']
 
 // STOPLIGHT RUN. Each light: GO (fast, but may crash) or STOP (safe, but costs time).
 // Race time = thinking time + time lost to stops and crashes. Lights not reached count as stops.
@@ -169,4 +188,12 @@ export function shiftOf(st, answers) {
   const first = Object.fromEntries(answers.filter((a) => a.step_id === st.shiftFrom).map((a) => [a.player_id, readJSON(a.value)?.pick]))
   const pairs = answers.filter((a) => a.step_id === st.id && first[a.player_id] !== undefined).map((a) => [first[a.player_id], readJSON(a.value)?.pick])
   return { both: pairs.length, changed: pairs.filter(([x, y]) => x !== y).length }
+}
+
+// BOSS BATTLE: every right answer from anyone in the room is one hit.
+export function bossResult(st, stepAnswers, playerCount) {
+  const hp = Math.max(4, Math.round(Math.max(1, playerCount) * st.questions.length * 0.6))
+  let hits = 0
+  stepAnswers.forEach((a) => { const ans = readJSON(a.value)?.ans || []; ans.slice(0, st.questions.length).forEach((x, k) => { if (x === st.questions[k].a) hits += 1 }) })
+  return { hp, hits, left: Math.max(0, hp - hits), defeated: hits >= hp }
 }

@@ -6,15 +6,16 @@ import { store } from '../store/index.js'
 import { useGame } from '../lib/useGame.js'
 import { joinLink, go } from '../lib/router.js'
 import { useCountdown } from '../games/Extras.jsx'
-import { computeBoard, winners, starsFor, readJSON, EVENT_TYPES, PROGRESSIVE, compareResult, shiftOf } from './scoring.js'
+import { computeBoard, winners, starsFor, readJSON, EVENT_TYPES, PROGRESSIVE, compareResult, shiftOf, bossResult } from './scoring.js'
 import { DriveRace } from './Drive.jsx'
 import { WireAnswer } from './Wire.jsx'
 import { CourtScene, ObjectionKey, DecryptBoard } from './Court.jsx'
+import { SupremeScene, BossSprite, Podium } from './Boss.jsx'
 import { sfx, unlockSfx, sfxOn, setSfxOn } from './sfx.js'
 import { Typewriter, ArcadeButton, BigButton, TimerBar, Avatar, PixelBrain, LevelMap, Confetti, Sources } from './ui.jsx'
 import { RestaurantScene } from './Hunt.jsx'
 
-export const TIMED = ['hunt', 'predict', 'vote', 'quiz', 'drive', 'wire', 'objection', 'decrypt']
+export const TIMED = ['hunt', 'predict', 'vote', 'quiz', 'drive', 'wire', 'objection', 'decrypt', 'boss', 'bosswager']
 const EVENTS = EVENT_TYPES
 const OPT_COLORS = ['#3ee6ff', '#ffc23a', '#ff6db3', '#3dff8f']
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -141,7 +142,7 @@ export default function ArcadeHost({ code }) {
               <div><p className="px glow c-amber ahost-title">{step.title.toUpperCase()}</p>
                 {step.lines.map((l, i) => <p key={i} className="ahost-big">&gt; <Typewriter text={l} speed={34} /></p>)}
                 <Sources nums={step.sources} /></div>
-              {step.brain ? <PixelBrain lit={step.brain} size={380} /> : step.scene === 'court' ? <div className="scene court-scene"><CourtScene /></div> : <div className="scene"><RestaurantScene found={[]} /></div>}
+              {step.brain ? <PixelBrain lit={step.brain} size={380} /> : step.scene === 'court' ? <div className="scene court-scene"><CourtScene /></div> : step.scene === 'supreme' ? <div className="scene supreme-scene"><SupremeScene /></div> : <div className="scene"><RestaurantScene found={[]} /></div>}
             </div>
           )}
           {step?.type === 'drive' && (
@@ -163,6 +164,27 @@ export default function ArcadeHost({ code }) {
                 <p className="px c-green" style={{ fontSize: 14 }}>{doneCount}/{players.length} DONE</p></div>
               <div className="scene court-scene"><CourtScene /></div>
             </div>))}
+          {step?.type === 'boss' && (() => { const b = bossResult(step, stepAnswers, players.length); return (
+            <div className="ahost-cols">
+              <div>
+                <p className="px glow c-purple ahost-title">FINAL BOSS: {step.title.toUpperCase()}</p>
+                <p className="ahost-big">{step.prompt}</p>
+                {playing && <TimerBar left={left} total={step.timer} />}
+                <p className="px c-green" style={{ fontSize: 14 }}>{doneCount}/{players.length} DONE · {b.hits} HITS</p>
+                {phase.s === 'res' && <p className={'px glow pop ' + (b.defeated ? 'c-green' : 'c-pink')} style={{ fontSize: 'clamp(20px,2.4vw,40px)' }}>{b.defeated ? 'BOSS DEFEATED! +500 EACH' : 'THE BOSS SURVIVED!'}</p>}
+              </div>
+              <BossSprite hp={b.hp} left={b.left} hurt={b.hits} />
+              {phase.s === 'res' && b.defeated && <Confetti count={40} />}
+            </div>) })()}
+          {step?.type === 'final' && (
+            <div style={{ textAlign: 'center' }}>
+              <Confetti count={60} />
+              <p className="px glow c-amber pop" style={{ fontSize: 'clamp(22px,2.8vw,46px)', margin: 0 }}>{step.title.toUpperCase()}</p>
+              <Podium ranked={full.ranked} />
+              <LevelMap levels={caseData.levels} current={99} cleared={caseData.levels.map((l) => l.n)} stars={starsOf} />
+              <p className="c-dim" style={{ margin: 0 }}>{step.next}</p>
+            </div>
+          )}
           {step?.type === 'decrypt' && (
             <div>
               <p className="px glow c-green ahost-title">{step.title.toUpperCase()}</p>
@@ -202,14 +224,15 @@ export default function ArcadeHost({ code }) {
                 {hunt.clues.map((c, i) => <div key={c.id} className="acard pop" style={{ animationDelay: i * 0.25 + 's' }}><p className="px c-green" style={{ fontSize: 13 }}>[OK] {c.label.toUpperCase()}</p><p style={{ margin: '8px 0 0' }}>{c.fact}</p></div>)}
               </div><Sources nums={step.sources} /></div>) })()}
           {step?.type === 'card' && (
-            <div className={step.brain ? 'ahost-cols' : ''}>
+            <div className={step.brain || step.scene ? 'ahost-cols' : ''}>
               <div className={'acard acard-' + step.lens}><p className={'px glow ahost-title ' + (step.lens === 'law' ? 'c-amber' : 'c-green')}>{step.title.toUpperCase()}</p>
                 {step.lines.map((l, i) => <p key={i} className="ahost-big">&gt; <Typewriter text={l} speed={30} /></p>)}
                 <Sources nums={step.sources} /></div>
               {step.brain && <PixelBrain lit={step.brain} size={380} />}
+              {step.scene === 'supreme' && <div className="scene supreme-scene"><SupremeScene /></div>}
             </div>
           )}
-          {(step?.type === 'predict' || step?.type === 'vote' || step?.type === 'quiz') && (
+          {['predict', 'vote', 'quiz', 'bosswager'].includes(step?.type) && (
             <QuestionView step={step} phase={phase} playing={playing} left={left} stepAnswers={stepAnswers} players={players} steps={steps} answers={answers} />
           )}
           {step?.type === 'clash' && <Clash step={step} players={players} />}
@@ -222,7 +245,7 @@ export default function ArcadeHost({ code }) {
               <p className="c-dim">{step.next}</p>
             </div>
           )}
-          {(step?.type === 'complete' || (phase.s === 'res' && ['vote', 'quiz', 'drive', 'wire', 'objection', 'decrypt'].includes(step?.type))) && topRows.length > 0 && (
+          {(step?.type === 'complete' || (phase.s === 'res' && ['vote', 'quiz', 'drive', 'wire', 'objection', 'decrypt', 'boss', 'bosswager'].includes(step?.type))) && topRows.length > 0 && (
             <div className="acard" style={{ maxWidth: 760, margin: '0 auto', width: '100%' }}>
               <p className="px c-dim" style={{ fontSize: 12, margin: '0 0 6px' }}>LEADERBOARD</p>
               {topRows.map(({ p, s }, i) => {
@@ -281,9 +304,10 @@ function QuestionView({ step, phase, playing, left, stepAnswers, players, steps,
   }
   return (
     <div>
-      <p className={'px glow ahost-title ' + (step.type === 'vote' ? 'c-pink' : step.type === 'quiz' ? 'c-green' : 'c-amber')}>{step.title.toUpperCase()}</p>
+      <p className={'px glow ahost-title ' + (step.type === 'vote' ? 'c-pink' : step.type === 'quiz' ? 'c-green' : step.type === 'bosswager' ? 'c-purple' : 'c-amber')}>{step.title.toUpperCase()}</p>
       <p className="ahost-big">{step.question}</p>
       {step.type === 'vote' && !res && <p className="c-dim">Vote what YOU really think. Your vote never costs points.</p>}
+      {step.type === 'bosswager' && !res && <p className="c-dim">Bet some or ALL of your points on the real answer.</p>}
       {playing && <TimerBar left={left} total={step.timer} />}
       {!res && <p className="px c-green" style={{ fontSize: 14 }}>{total}/{players.length} LOCKED IN</p>}
       {(!res || step.type === 'predict') && (
@@ -296,7 +320,7 @@ function QuestionView({ step, phase, playing, left, stepAnswers, players, steps,
         <div className="bars pop">
           {options.map((o, i) => (
             <div key={o} className="bar-r">
-              <span className="px" style={{ fontSize: 14 }}>{LETTERS[i]}: {o}{step.type === 'quiz' && i === step.answer ? ' ✔' : ''}{before ? <span className="c-dim" style={{ display: 'block', fontSize: 10, marginTop: 4 }}>FIRST: {before[i]}%</span> : null}</span>
+              <span className="px" style={{ fontSize: 14 }}>{LETTERS[i]}: {o}{(step.type === 'quiz' || step.type === 'bosswager') && i === step.answer ? ' ✔' : ''}{before ? <span className="c-dim" style={{ display: 'block', fontSize: 10, marginTop: 4 }}>FIRST: {before[i]}%</span> : null}</span>
               <span className="bar-t"><span className="bar-f" style={{ width: (counts[i] / max) * 100 + '%', background: OPT_COLORS[i] }} /></span>
               <span className="px">{total ? Math.round((counts[i] / total) * 100) : 0}%</span>
             </div>
@@ -304,7 +328,7 @@ function QuestionView({ step, phase, playing, left, stepAnswers, players, steps,
           {step.shiftFrom && (() => { const sh = shiftOf(step, answers)
             return <p className="ahost-big c-amber" style={{ margin: 0 }}><span className="px c-cyan" style={{ fontSize: 14 }}>VERDICT SHIFT </span>🔀 {sh.changed} of {sh.both} changed their minds{predictLine ? '. 🔮 ' + predictLine : ''}</p> })()}
           {predictLine && !step.shiftFrom && <p className="ahost-big c-amber">🔮 {predictLine}</p>}
-          {step.type === 'quiz' && <p className="ahost-big c-green">Right answer: {options[step.answer]}</p>}
+          {(step.type === 'quiz' || step.type === 'bosswager') && <p className="ahost-big c-green">Right answer: {options[step.answer]}</p>}
         </div>
       )}
     </div>

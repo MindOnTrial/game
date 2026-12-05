@@ -540,7 +540,127 @@
       "id": "l3_done",
       "type": "complete",
       "level": 3,
-      "next": "FINAL BOSS: the Supreme Court is coming soon"
+      "next": "Next up: the FINAL BOSS!"
+    },
+    {
+      "id": "l4_map",
+      "type": "map",
+      "level": 4
+    },
+    {
+      "id": "l4_brief",
+      "type": "brief",
+      "level": 4,
+      "title": "2010: The Supreme Court",
+      "scene": "supreme",
+      "lines": [
+        "Graham's case reaches the highest court in the country.",
+        "Nine justices will decide. First, the room must beat the boss."
+      ],
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "id": "l4_boss",
+      "type": "boss",
+      "level": 4,
+      "title": "Boss Battle",
+      "timer": 35,
+      "boss": "THE COURT",
+      "prompt": "TRUE or FALSE? Every right answer hits the boss.",
+      "questions": [
+        {
+          "q": "Graham hit the manager with a metal bar.",
+          "a": false
+        },
+        {
+          "q": "Teens took more risks in the driving study when friends watched.",
+          "a": true
+        },
+        {
+          "q": "The prefrontal cortex works like the brain's brakes.",
+          "a": true
+        },
+        {
+          "q": "The brain is done developing by age 16.",
+          "a": false
+        },
+        {
+          "q": "\"My cousin told me he did it\" is hearsay.",
+          "a": true
+        },
+        {
+          "q": "The Eighth Amendment bans cruel and unusual punishments.",
+          "a": true
+        },
+        {
+          "q": "The amygdala is the brain's reward center.",
+          "a": false
+        },
+        {
+          "q": "An accomplice can be held as responsible as the one who did it.",
+          "a": true
+        }
+      ],
+      "sources": [
+        "1",
+        "2",
+        "6",
+        "7",
+        "16",
+        "17"
+      ]
+    },
+    {
+      "id": "l4_wager1",
+      "type": "bosswager",
+      "level": 4,
+      "title": "Final Wager 1",
+      "timer": 20,
+      "question": "How did the Supreme Court rule?",
+      "options": [
+        "For Graham",
+        "For Florida"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "l4_wager2",
+      "type": "bosswager",
+      "level": 4,
+      "title": "Final Wager 2",
+      "timer": 20,
+      "question": "How did the nine justices vote?",
+      "options": [
+        "9 to 0",
+        "6 to 3",
+        "5 to 4"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "l4_ruling",
+      "type": "card",
+      "level": 4,
+      "lens": "law",
+      "title": "The real ruling",
+      "scene": "supreme",
+      "lines": [
+        "Teens who did not kill cannot get life in prison with no parole.",
+        "States must give them a real chance at release, based on maturity and change.",
+        "Justice Thomas disagreed: he said voters and lawmakers should decide this."
+      ],
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "id": "l4_final",
+      "type": "final",
+      "level": 4,
+      "title": "Verdict Lab Champions",
+      "next": "Thanks for playing! Next case: J.D.B. v. North Carolina, in February."
     }
   ],
   "sources": [
