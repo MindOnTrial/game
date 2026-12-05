@@ -27,7 +27,7 @@ export default function Join({ code: startCode }) {
       const caseData = await loadCase(room.case_id)
       const me = await store.joinRoom(c, nickname, caseData.roles, pass || null)
       sessionStorage.setItem('mot_me_' + c, JSON.stringify({ id: me.id, passport: me.passport }))
-      go('play/' + c)
+      go((caseData.mode === 'arcade' ? 'arcade/play/' : 'play/') + c)
     } catch (err) {
       setError(err.message); setBusy(false)
     }

@@ -10,6 +10,8 @@ import Audience from './screens/Audience.jsx'
 import Script from './screens/Script.jsx'
 import Certificates from './screens/Certificates.jsx'
 import Report from './screens/Report.jsx'
+import ArcadeHost from './arcade/ArcadeHost.jsx'
+import ArcadePlayer from './arcade/ArcadePlayer.jsx'
 
 function Screen({ page, code }) {
   if (page === 'host') return code ? <Host code={code} /> : <HostSetup />
@@ -21,11 +23,21 @@ function Screen({ page, code }) {
 }
 
 export default function App() {
-  const [page, code] = useRoute()
+  const route = useRoute()
+  const [page, code] = route
   const device = useDevice()
   if (page === 'script') return <Script caseId={code ? code.toLowerCase() : null} />
   if (page === 'certificates') return <Certificates />
   if (page === 'report') return <Report />
+  if (page === 'arcade' && route[2]) {
+    const c = route[2].toUpperCase()
+    return (
+      <>
+        {route[1] === 'host' ? <ArcadeHost code={c} /> : <ArcadePlayer code={c} />}
+        {!device && <DevicePicker />}
+      </>
+    )
+  }
   return (
     <>
       <Screen page={page} code={code ? code.toUpperCase() : null} />

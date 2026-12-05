@@ -98,6 +98,29 @@ export async function loadCase(caseId) {
   // First try the team's Google Sheet (published as CSV). If it cannot be reached,
   // use the copy saved inside the game, so the game always works.
   let data = null
+  // Arcade cases are JSON files. Old screens and the Youth Verdict Report see their votes as normal vote steps.
+  if (entry.mode === 'arcade') {
+    const res = await fetch(entry.url, { cache: 'no-store' })
+    if (!res.ok) throw new Error('Could not load the Case File.')
+    const a = await res.json()
+    data = {
+      ...a,
+      mode: 'arcade',
+      loadedFrom: 'copy',
+      roles: a.roles.map((r) => ({ ...r, max: Number(r.max) || 0 })),
+      arcadeSteps: a.steps,
+      steps: a.steps.map((st) => ({
+        id: st.id, act: 'Level ' + st.level, lens: st.type === 'vote' ? 'vote' : '', kind: st.type === 'vote' ? 'vote' : 'card',
+        activity: { game: '', mode: '' }, brain: [], title: st.title || '', text: st.question || (st.lines || []).join(' '),
+        options: st.options || [], prompts: {}, shiftFrom: '', backup: '', sources: st.sources || [], heat: '', timer: 0,
+        strikable: false, range: { min: 0, max: 100, unit: '' }, answer: '', ref: '', predict: false,
+      })),
+      secrets: [],
+      sources: a.sources || [],
+    }
+    cache[caseId] = data
+    return data
+  }
   if (entry.sheet) {
     try {
       const res = await fetch(entry.sheet, { cache: 'no-store' })

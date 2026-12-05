@@ -1,5 +1,11 @@
 [
   {
+    "id": "graham_arcade",
+    "title": "ARCADE: Graham v. Florida, Level 1 (new)",
+    "url": "cases/graham_arcade.json",
+    "mode": "arcade"
+  },
+  {
     "id": "graham",
     "title": "Graham v. Florida (2010)",
     "url": "cases/graham.csv",

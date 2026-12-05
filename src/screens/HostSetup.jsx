@@ -29,7 +29,7 @@ export default function HostSetup() {
     try {
       const { code, hostKey } = await store.createRoom(caseId)
       localStorage.setItem('mot_host_' + code, hostKey)
-      go('host/' + code)
+      go((cases.find((x) => x.id === caseId)?.mode === 'arcade' ? 'arcade/host/' : 'host/') + code)
     } catch (e) {
       setError(e.message); setBusy(false)
     }
