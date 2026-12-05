@@ -6,7 +6,9 @@ import { store } from '../store/index.js'
 import { useGame } from '../lib/useGame.js'
 import { go } from '../lib/router.js'
 import { showPassport } from '../lib/codes.js'
-import { keyOf, readJSON } from './scoring.js'
+import { keyOf, readJSON, driveResult, compareResult } from './scoring.js'
+import { DrivePlay } from './Drive.jsx'
+import { WirePlay, WireAnswer } from './Wire.jsx'
 import { sfx, unlockSfx, sfxOn, setSfxOn } from './sfx.js'
 import { ArcadeButton, BigButton, TimerBar, Avatar, PixelBrain, Confetti, Sources, Typewriter } from './ui.jsx'
 import { HuntPlay } from './Hunt.jsx'
@@ -54,11 +56,11 @@ export default function ArcadePlayer({ code }) {
   const [party, setParty] = useState(null)
   useEffect(() => {
     if (!resKey || !my) return
-    if (['hunt', 'vote', 'quiz'].includes(step.type)) {
+    if (['hunt', 'vote', 'quiz', 'drive', 'wire'].includes(step.type)) {
       if (delta > 0) { sfx.correct(); if (streak >= 2) setTimeout(sfx.streak, 400); setParty(resKey) } else if (delta < 0 || step.type === 'quiz') sfx.wrong()
     }
   }, [resKey]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (step?.type === 'complete') { sfx.levelUp(); setParty('done') } }, [step?.type])
+  useEffect(() => { if (step?.type === 'complete') { sfx.levelUp(); setParty('done' + step.id) } }, [step?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <div className="arcade"><p>{error}</p></div>
   if (!room || !caseData || !me) return <div className="arcade"><p className="px" style={{ padding: 30 }}>LOADING...</p></div>
@@ -68,7 +70,7 @@ export default function ArcadePlayer({ code }) {
   const pts = (d) => <p className="px ap-pts pop">{d > 0 ? '+' + d : d}</p>
 
   return (
-    <div className="arcade" onPointerDown={unlockSfx}>
+    <div className={'arcade lvl' + (step?.level || 1)} onPointerDown={unlockSfx}>
       <div className="stars" />
       {party && <Confetti key={party} />}
       <div className="arcade-inner aplayer">
@@ -110,6 +112,40 @@ export default function ArcadePlayer({ code }) {
             {res && my && pts(delta)}
           </div>
         )}
+        {step?.type === 'drive' && (
+          <div>
+            <p className={'px glow ' + (step.watched ? 'c-pink' : 'c-green')} style={{ fontSize: 13, margin: '0 0 6px' }}>{step.title.toUpperCase()}</p>
+            {playing && <TimerBar left={left} total={step.timer} />}
+            {!res && <DrivePlay key={step.id} step={step} closed={res} saved={mine[step.id]} onSave={(v) => save(step.id, v)} watched={step.watched} />}
+            {res && (() => { const r = driveResult(step, readJSON(mine[step.id] || '') || { lights: [] }); return (
+              <div className="ap-result pop"><p className="px glow c-green" style={{ fontSize: 18 }}>YOUR TIME: {r.time}s</p>
+                <p>{r.go} GO · {r.decided - r.go} STOP · {r.crashes} 💥</p>{my && pts(delta)}</div>) })()}
+          </div>
+        )}
+        {step?.type === 'compare' && (() => {
+          const runs = step.of.map((id) => steps.find((x) => x.id === id))
+          const [a, w] = runs.map((st) => driveResult(st, readJSON(mine[st.id] || '') || { lights: [] }))
+          const truth = phase.r?.top?.[0] ?? compareResult(steps, [], step).truth
+          const pred = steps.find((p) => p.type === 'predict' && p.about === step.id)
+          const pv = pred ? readJSON(mine[pred.id] || '') : null
+          return (
+            <div className="ap-result pop">
+              <p className="px glow c-green" style={{ fontSize: 16 }}>LAB RESULTS</p>
+              <p>You chose GO <b className="c-cyan">{a.go}x</b> alone and <b className="c-pink">{w.go}x</b> watched.</p>
+              <p className="c-amber">The room took {['MORE', 'about the SAME', 'FEWER'][truth]} risks when watched.</p>
+              {pv && <p className={'px ' + (pv.pick === truth ? 'c-green' : 'c-pink')} style={{ fontSize: 16 }}>{pv.pick === truth ? 'YOU CALLED IT!' : 'NOT THIS TIME'}</p>}
+              {my && pv && pts(delta)}
+            </div>)
+        })()}
+        {step?.type === 'wire' && (
+          <div>
+            <p className="px glow c-green" style={{ fontSize: 13, margin: '0 0 6px' }}>BRAIN WIRING</p>
+            <p style={{ margin: '0 0 8px' }}>{step.prompt}</p>
+            {playing && <TimerBar left={left} total={step.timer} />}
+            {!res && <WirePlay key={step.id} step={step} closed={res} saved={mine[step.id]} onSave={(v) => save(step.id, v)} seed={me.id} startedAt={startedAt.current} />}
+            {res && <div className="ap-result pop" style={{ paddingTop: 4 }}>{my && pts(delta)}<WireAnswer step={step} /></div>}
+          </div>
+        )}
         {step?.type === 'clues' && (() => { const hunt = steps.find((x) => x.id === step.of); const got = readJSON(mine[hunt.id] || '')?.found || []; return (
           <div><p className="px glow c-amber" style={{ fontSize: 14 }}>YOU FOUND {got.length}/{hunt.clues.length}</p>
             {hunt.clues.map((c) => <div key={c.id} className="acard" style={{ marginBottom: 10, borderColor: got.includes(c.id) ? '#3dff8f' : undefined }}><b className={got.includes(c.id) ? 'c-green' : 'c-dim'}>{got.includes(c.id) ? '[OK] ' : '[MISSED] '}{c.label}</b><br />{c.fact}</div>)}
@@ -140,7 +176,7 @@ export default function ArcadePlayer({ code }) {
 }
 
 function Predict({ step, steps, res, playing, left, saved, onSave }) {
-  const options = steps.find((x) => x.id === step.about)?.options || []
+  const options = step.options || steps.find((x) => x.id === step.about)?.options || []
   const prior = readJSON(saved || '')
   const [pick, setPick] = useState(prior?.pick ?? null)
   const [wager, setWager] = useState(prior?.wager ?? 300)
@@ -159,7 +195,7 @@ function Predict({ step, steps, res, playing, left, saved, onSave }) {
           <p className="c-dim" style={{ fontSize: 20 }}>Right: win 2x your wager. Wrong: lose half.</p>
         </>
       )}
-      {locked && <p className="px c-green pop" style={{ fontSize: 13, textAlign: 'center' }}>LOCKED IN! {prior.wager} ON {LETTERS[prior.pick]}<br /><span className="c-dim" style={{ fontSize: 10 }}>RESULTS AFTER THE VOTE</span></p>}
+      {locked && <p className="px c-green pop" style={{ fontSize: 13, textAlign: 'center' }}>LOCKED IN! {prior.wager} ON {LETTERS[prior.pick]}<br /><span className="c-dim" style={{ fontSize: 10 }}>{step.reveal || 'RESULTS AFTER THE VOTE'}</span></p>}
       {!locked && res && <p className="px c-pink" style={{ fontSize: 13, textAlign: 'center' }}>TOO LATE!</p>}
     </div>
   )

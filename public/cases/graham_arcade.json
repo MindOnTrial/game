@@ -4,53 +4,385 @@
   "title": "Graham v. Florida (2010)",
   "status": "review",
   "roles": [
-    { "id": "prosecution", "name": "Prosecution", "max": 1, "instructions": "You are a lawyer for the state. When it is your turn, argue for 30 seconds. You earn points for every juror who agrees with you." },
-    { "id": "defense", "name": "Defense", "max": 1, "instructions": "You are Graham's lawyer. When it is your turn, argue for 30 seconds. You earn points for every juror who agrees with you." },
-    { "id": "juror", "name": "Juror", "max": 0, "instructions": "Play every round, predict the room, and vote what you really think." }
+    {
+      "id": "prosecution",
+      "name": "Prosecution",
+      "max": 1,
+      "instructions": "You are a lawyer for the state. When it is your turn, argue for 30 seconds. You earn points for every juror who agrees with you."
+    },
+    {
+      "id": "defense",
+      "name": "Defense",
+      "max": 1,
+      "instructions": "You are Graham's lawyer. When it is your turn, argue for 30 seconds. You earn points for every juror who agrees with you."
+    },
+    {
+      "id": "juror",
+      "name": "Juror",
+      "max": 0,
+      "instructions": "Play every round, predict the room, and vote what you really think."
+    }
   ],
   "levels": [
-    { "n": 1, "name": "Crime Scene", "icon": "🔍" },
-    { "n": 2, "name": "Brain Lab", "icon": "🧠" },
-    { "n": 3, "name": "Courtroom", "icon": "⚖️" },
-    { "n": 4, "name": "Supreme Court", "icon": "👑", "boss": true }
+    {
+      "n": 1,
+      "name": "Crime Scene",
+      "icon": "🔍"
+    },
+    {
+      "n": 2,
+      "name": "Brain Lab",
+      "icon": "🧠"
+    },
+    {
+      "n": 3,
+      "name": "Courtroom",
+      "icon": "⚖️"
+    },
+    {
+      "n": 4,
+      "name": "Supreme Court",
+      "icon": "👑",
+      "boss": true
+    }
   ],
   "steps": [
-    { "id": "l1_map", "type": "map", "level": 1 },
-    { "id": "l1_brief", "type": "brief", "level": 1, "title": "Florida, 2003",
-      "lines": ["Three teens try to rob a restaurant after closing.", "One of them is Terrance Graham. He is 16."], "sources": ["1"] },
-    { "id": "l1_hunt", "type": "hunt", "level": 1, "title": "Evidence Hunt", "scene": "restaurant", "timer": 30,
+    {
+      "id": "l1_map",
+      "type": "map",
+      "level": 1
+    },
+    {
+      "id": "l1_brief",
+      "type": "brief",
+      "level": 1,
+      "title": "Florida, 2003",
+      "lines": [
+        "Three teens try to rob a restaurant after closing.",
+        "One of them is Terrance Graham. He is 16."
+      ],
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "id": "l1_hunt",
+      "type": "hunt",
+      "level": 1,
+      "title": "Evidence Hunt",
+      "scene": "restaurant",
+      "timer": 30,
       "prompt": "Tap the 4 clues the police would want.",
       "clues": [
-        { "id": "door", "label": "Unlocked back door", "fact": "A teen who worked there left the back door unlocked." },
-        { "id": "mask", "label": "Mask", "fact": "Graham and another teen came in wearing masks." },
-        { "id": "bar", "label": "Metal bar", "fact": "The other masked teen hit the manager twice with a metal bar." },
-        { "id": "car", "label": "Getaway car", "fact": "A third teen drove them away. No money was taken." }
-      ], "sources": ["1"] },
-    { "id": "l1_clues", "type": "clues", "level": 1, "title": "What the clues say", "of": "l1_hunt", "sources": ["1"] },
-    { "id": "l1_law", "type": "card", "level": 1, "lens": "law", "title": "Law card: accomplices",
-      "lines": ["Graham never hit anyone.", "But the law can hold an accomplice as responsible as the person who did it."],
-      "prompts": { "prosecution": "Get ready: you argue Graham is fully responsible.", "defense": "Get ready: you argue Graham is less responsible.", "juror": "Think: who is more to blame?" },
-      "sources": ["7"] },
-    { "id": "l1_predict", "type": "predict", "level": 1, "title": "Predict and Wager", "timer": 20, "about": "l1_vote",
-      "question": "How will MOST of the room vote: should Graham be as responsible as the teen who hit the manager?" },
-    { "id": "l1_clash", "type": "clash", "level": 1, "title": "The Clash", "turn": 30,
-      "prompts": { "prosecution": "Your turn: argue for 30 seconds that Graham is fully responsible.", "defense": "Your turn: argue for 30 seconds that Graham is less responsible.", "juror": "Listen. Who is convincing you?" } },
-    { "id": "l1_vote", "type": "vote", "level": 1, "title": "Your Verdict", "timer": 20,
+        {
+          "id": "door",
+          "label": "Unlocked back door",
+          "fact": "A teen who worked there left the back door unlocked."
+        },
+        {
+          "id": "mask",
+          "label": "Mask",
+          "fact": "Graham and another teen came in wearing masks."
+        },
+        {
+          "id": "bar",
+          "label": "Metal bar",
+          "fact": "The other masked teen hit the manager twice with a metal bar."
+        },
+        {
+          "id": "car",
+          "label": "Getaway car",
+          "fact": "A third teen drove them away. No money was taken."
+        }
+      ],
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "id": "l1_clues",
+      "type": "clues",
+      "level": 1,
+      "title": "What the clues say",
+      "of": "l1_hunt",
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "id": "l1_law",
+      "type": "card",
+      "level": 1,
+      "lens": "law",
+      "title": "Law card: accomplices",
+      "lines": [
+        "Graham never hit anyone.",
+        "But the law can hold an accomplice as responsible as the person who did it."
+      ],
+      "prompts": {
+        "prosecution": "Get ready: you argue Graham is fully responsible.",
+        "defense": "Get ready: you argue Graham is less responsible.",
+        "juror": "Think: who is more to blame?"
+      },
+      "sources": [
+        "7"
+      ]
+    },
+    {
+      "id": "l1_predict",
+      "type": "predict",
+      "level": 1,
+      "title": "Predict and Wager",
+      "timer": 20,
+      "about": "l1_vote",
+      "question": "How will MOST of the room vote: should Graham be as responsible as the teen who hit the manager?"
+    },
+    {
+      "id": "l1_clash",
+      "type": "clash",
+      "level": 1,
+      "title": "The Clash",
+      "turn": 30,
+      "prompts": {
+        "prosecution": "Your turn: argue for 30 seconds that Graham is fully responsible.",
+        "defense": "Your turn: argue for 30 seconds that Graham is less responsible.",
+        "juror": "Listen. Who is convincing you?"
+      }
+    },
+    {
+      "id": "l1_vote",
+      "type": "vote",
+      "level": 1,
+      "title": "Your Verdict",
+      "timer": 20,
       "question": "Should Graham be as responsible as the teen who hit the manager?",
-      "options": ["Yes, fully", "Partly", "No"], "sides": { "prosecution": [1, 0.5, 0], "defense": [0, 0.5, 1] } },
-    { "id": "l1_brain", "type": "card", "level": 1, "lens": "neuro", "title": "Brain reveal", "brain": "striatum",
-      "lines": ["With friends watching, a teen's reward center lights up more, so risks feel more exciting.", "In the same study, this did not happen for adults."],
-      "sources": ["6"] },
-    { "id": "l1_quiz", "type": "quiz", "level": 1, "title": "Fact Check", "timer": 12,
+      "options": [
+        "Yes, fully",
+        "Partly",
+        "No"
+      ],
+      "sides": {
+        "prosecution": [
+          1,
+          0.5,
+          0
+        ],
+        "defense": [
+          0,
+          0.5,
+          1
+        ]
+      }
+    },
+    {
+      "id": "l1_brain",
+      "type": "card",
+      "level": 1,
+      "lens": "neuro",
+      "title": "Brain reveal",
+      "brain": "striatum",
+      "lines": [
+        "With friends watching, a teen's reward center lights up more, so risks feel more exciting.",
+        "In the same study, this did not happen for adults."
+      ],
+      "sources": [
+        "6"
+      ]
+    },
+    {
+      "id": "l1_quiz",
+      "type": "quiz",
+      "level": 1,
+      "title": "Fact Check",
+      "timer": 12,
       "question": "Which brain area is the reward center?",
-      "options": ["Prefrontal cortex", "Ventral striatum", "Amygdala"], "answer": 1, "sources": ["2", "4"] },
-    { "id": "l1_done", "type": "complete", "level": 1, "next": "Level 2: Brain Lab unlocks at the next event" }
+      "options": [
+        "Prefrontal cortex",
+        "Ventral striatum",
+        "Amygdala"
+      ],
+      "answer": 1,
+      "sources": [
+        "2",
+        "4"
+      ]
+    },
+    {
+      "id": "l1_done",
+      "type": "complete",
+      "level": 1,
+      "next": "Next up: Level 2, Brain Lab!"
+    },
+    {
+      "id": "l2_map",
+      "type": "map",
+      "level": 2
+    },
+    {
+      "id": "l2_brief",
+      "type": "brief",
+      "level": 2,
+      "title": "The experiment",
+      "brain": "striatum",
+      "lines": [
+        "Scientists scanned teen brains during a driving game.",
+        "Sometimes, friends were watching. Tonight, YOU are the test subjects."
+      ],
+      "sources": [
+        "6"
+      ]
+    },
+    {
+      "id": "l2_run1",
+      "type": "drive",
+      "level": 2,
+      "title": "Stoplight Run: Alone",
+      "watched": false,
+      "timer": 40,
+      "lights": 6,
+      "prompt": "The light turns yellow. GO or STOP? Fastest time wins.",
+      "stopCost": 3,
+      "crashCost": 6,
+      "crash": 0.35
+    },
+    {
+      "id": "l2_predict",
+      "type": "predict",
+      "level": 2,
+      "title": "Predict and Wager",
+      "timer": 20,
+      "about": "l2_compare",
+      "question": "Next run, the whole room watches. Will we take more risks?",
+      "options": [
+        "More risks",
+        "About the same",
+        "Fewer risks"
+      ],
+      "reveal": "RESULTS AFTER THE WATCHED RUN"
+    },
+    {
+      "id": "l2_run2",
+      "type": "drive",
+      "level": 2,
+      "title": "Stoplight Run: Watched",
+      "watched": true,
+      "timer": 40,
+      "lights": 6,
+      "prompt": "Same game. But now EVERYONE is watching you on the big screen.",
+      "stopCost": 3,
+      "crashCost": 6,
+      "crash": 0.35
+    },
+    {
+      "id": "l2_compare",
+      "type": "compare",
+      "level": 2,
+      "title": "Lab results",
+      "of": [
+        "l2_run1",
+        "l2_run2"
+      ],
+      "lines": [
+        "In the real study, teens took more risks when friends watched.",
+        "Adults did not."
+      ],
+      "sources": [
+        "6"
+      ]
+    },
+    {
+      "id": "l2_wire",
+      "type": "wire",
+      "level": 2,
+      "title": "Brain Wiring",
+      "timer": 25,
+      "prompt": "Tap a brain area, then tap its job.",
+      "pairs": [
+        {
+          "area": "pfc",
+          "label": "Prefrontal cortex",
+          "job": "Brakes: plans and stops impulses"
+        },
+        {
+          "area": "striatum",
+          "label": "Ventral striatum",
+          "job": "Reward: wants the prize"
+        },
+        {
+          "area": "amygdala",
+          "label": "Amygdala",
+          "job": "Alarm: fear and strong feelings"
+        }
+      ],
+      "sources": [
+        "2",
+        "4"
+      ]
+    },
+    {
+      "id": "l2_brain",
+      "type": "card",
+      "level": 2,
+      "lens": "neuro",
+      "title": "Brain reveal",
+      "brain": "pfc",
+      "lines": [
+        "The brakes, the prefrontal cortex, are still being built in the teen years.",
+        "It is one of the last parts of the brain to finish."
+      ],
+      "sources": [
+        "2"
+      ]
+    },
+    {
+      "id": "l2_quiz",
+      "type": "quiz",
+      "level": 2,
+      "title": "Fact Check",
+      "timer": 12,
+      "question": "About when does the brain finish developing?",
+      "options": [
+        "Age 16",
+        "Age 18",
+        "Mid 20s"
+      ],
+      "answer": 2,
+      "sources": [
+        "2"
+      ]
+    },
+    {
+      "id": "l2_done",
+      "type": "complete",
+      "level": 2,
+      "next": "Level 3: Courtroom is coming soon"
+    }
   ],
   "sources": [
-    { "num": "1", "citation": "Graham v. Florida, 560 U.S. 48 (2010). Justia U.S. Supreme Court Center.", "url": "https://supreme.justia.com/cases/federal/us/560/48/" },
-    { "num": "2", "citation": "National Institute of Mental Health. The Teen Brain: 7 Things to Know.", "url": "https://www.nimh.nih.gov/health/publications/the-teen-brain-7-things-to-know" },
-    { "num": "4", "citation": "Henley, C. Motivation and Reward. Foundations of Neuroscience, Michigan State University (2021).", "url": "https://openbooks.lib.msu.edu/neuroscience/chapter/motivation-and-reward/" },
-    { "num": "6", "citation": "Chein, J., et al. (2011). Peers increase adolescent risk taking by enhancing activity in the brain's reward circuitry. Developmental Science, 14(2).", "url": "https://pubmed.ncbi.nlm.nih.gov/21499511/" },
-    { "num": "7", "citation": "Legal Information Institute, Cornell Law School. Accomplice. Wex.", "url": "https://www.law.cornell.edu/wex/accomplice" }
+    {
+      "num": "1",
+      "citation": "Graham v. Florida, 560 U.S. 48 (2010). Justia U.S. Supreme Court Center.",
+      "url": "https://supreme.justia.com/cases/federal/us/560/48/"
+    },
+    {
+      "num": "2",
+      "citation": "National Institute of Mental Health. The Teen Brain: 7 Things to Know.",
+      "url": "https://www.nimh.nih.gov/health/publications/the-teen-brain-7-things-to-know"
+    },
+    {
+      "num": "4",
+      "citation": "Henley, C. Motivation and Reward. Foundations of Neuroscience, Michigan State University (2021).",
+      "url": "https://openbooks.lib.msu.edu/neuroscience/chapter/motivation-and-reward/"
+    },
+    {
+      "num": "6",
+      "citation": "Chein, J., et al. (2011). Peers increase adolescent risk taking by enhancing activity in the brain's reward circuitry. Developmental Science, 14(2).",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/21499511/"
+    },
+    {
+      "num": "7",
+      "citation": "Legal Information Institute, Cornell Law School. Accomplice. Wex.",
+      "url": "https://www.law.cornell.edu/wex/accomplice"
+    }
   ]
 }

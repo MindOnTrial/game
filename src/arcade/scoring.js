@@ -17,9 +17,12 @@ export function computeBoard(steps, answers, players, resolvedUpTo) {
   answers.forEach((a) => { (by[a.step_id] ||= []).push(a) })
   const people = players.filter((p) => p.role !== 'audience')
   const state = Object.fromEntries(people.map((p) => [p.id, { score: 0, delta: 0, streak: 0, right: 0, tries: 0 }]))
+  const lv = {}
+  let level = 1
   const event = (pid, pts, correct) => {
     const s = state[pid]; if (!s) return
     s.tries += correct === null ? 0 : 1
+    if (correct !== null) { const l = (lv[level] ||= { tries: 0, right: 0 }); l.tries += 1; if (correct) l.right += 1 }
     if (correct === true) { s.streak += 1; s.right += 1; if (s.streak >= 2) pts += 100 * (s.streak - 1) } else if (correct === false) s.streak = 0
     s.score = Math.max(0, s.score + pts)
     s.delta += pts
@@ -27,7 +30,8 @@ export function computeBoard(steps, answers, players, resolvedUpTo) {
   let lastEventStep = -1
   steps.forEach((st, i) => {
     if (i > resolvedUpTo) return
-    const isEvent = st.type === 'hunt' || st.type === 'vote' || st.type === 'quiz'
+    level = st.level || level
+    const isEvent = EVENT_TYPES.includes(st.type)
     if (isEvent) { Object.values(state).forEach((s) => { s.delta = 0 }); lastEventStep = i }
     if (st.type === 'hunt') {
       const limit = (st.timer || 30) * 1000
@@ -38,18 +42,33 @@ export function computeBoard(steps, answers, players, resolvedUpTo) {
         event(a.player_id, 150 * n + (all ? Math.round(300 * Math.max(0, 1 - v.ms / limit)) : 0), all)
       })
     }
+    const resolvePredicts = (top) => steps.filter((p) => p.type === 'predict' && p.about === st.id).forEach((p) => {
+      const limit = (p.timer || 20) * 1000
+      ;(by[p.id] || []).forEach((a) => {
+        const v = readJSON(a.value); if (!v) return
+        const ok = top.includes(v.pick)
+        event(a.player_id, ok ? v.wager * 2 + Math.round(100 * Math.max(0, 1 - v.ms / limit)) : -Math.round(v.wager / 2), ok)
+      })
+    })
+    if (st.type === 'drive') {
+      ;(by[st.id] || []).forEach((a) => {
+        const r = driveResult(st, readJSON(a.value)); if (!r) return
+        event(a.player_id, Math.round(Math.max(100, 1000 - 30 * r.time)), null)
+      })
+    }
+    if (st.type === 'compare') resolvePredicts([compareResult(steps, answers, st).truth])
+    if (st.type === 'wire') {
+      const limit = (st.timer || 25) * 1000
+      ;(by[st.id] || []).forEach((a) => {
+        const v = readJSON(a.value); if (!v) return
+        const ok = Math.min(v.ok || 0, st.pairs.length), all = ok === st.pairs.length
+        event(a.player_id, Math.max(0, 200 * ok - 50 * (v.miss || 0)) + (all ? Math.round(400 * Math.max(0, 1 - v.ms / limit)) : 0), all)
+      })
+    }
     if (st.type === 'vote') {
       const votes = by[st.id] || []
       const w = winners(st.options, votes)
-      // predictions about this vote
-      steps.filter((p) => p.type === 'predict' && p.about === st.id).forEach((p) => {
-        const limit = (p.timer || 20) * 1000
-        ;(by[p.id] || []).forEach((a) => {
-          const v = readJSON(a.value); if (!v) return
-          const ok = w.top.includes(v.pick)
-          event(a.player_id, ok ? v.wager * 2 + Math.round(100 * Math.max(0, 1 - v.ms / limit)) : -Math.round(v.wager / 2), ok)
-        })
-      })
+      resolvePredicts(w.top)
       // lawyers earn points for jurors on their side
       people.filter((p) => st.sides?.[p.role]).forEach((lawyer) => {
         const weights = st.sides[lawyer.role]
@@ -71,7 +90,40 @@ export function computeBoard(steps, answers, players, resolvedUpTo) {
   ranked.forEach(({ p, s }, i) => { board[keyOf(p.id)] = [s.score, s.delta, i + 1, s.streak] })
   const tries = ranked.reduce((n, r) => n + r.s.tries, 0)
   const right = ranked.reduce((n, r) => n + r.s.right, 0)
-  return { board, ranked, accuracy: tries ? right / tries : 0, lastEventStep }
+  const levelAcc = Object.fromEntries(Object.entries(lv).map(([k, l]) => [k, l.tries ? l.right / l.tries : 0]))
+  return { board, ranked, accuracy: tries ? right / tries : 0, levelAcc, lastEventStep }
+}
+
+export const EVENT_TYPES = ['hunt', 'vote', 'quiz', 'drive', 'compare', 'wire']
+// Steps where phones save progress as they go; a player counts as finished only when done is true.
+export const PROGRESSIVE = ['hunt', 'drive', 'wire']
+
+// STOPLIGHT RUN. Each light: GO (fast, but may crash) or STOP (safe, but costs time).
+// Race time = thinking time + time lost to stops and crashes. Lights not reached count as stops.
+export function driveResult(st, v) {
+  if (!v) return null
+  const lights = (v.lights || []).slice(0, st.lights)
+  const go = lights.filter((l) => l.c === 'go').length
+  const crashes = lights.filter((l) => l.crash).length
+  const stops = lights.length - go + (st.lights - lights.length)
+  const think = lights.reduce((t, l) => t + Math.min(l.ms || 0, 2000), 0) / 1000 + (st.lights - lights.length) * 2
+  const time = Math.round((think + stops * st.stopCost + crashes * st.crashCost) * 10) / 10
+  return { time, go, crashes, decided: lights.length }
+}
+
+// Share of yellow lights where players chose GO, for one run.
+export function goRate(st, answers) {
+  let go = 0, n = 0
+  answers.filter((a) => a.step_id === st.id).forEach((a) => { const r = driveResult(st, readJSON(a.value)); if (r) { go += r.go; n += r.decided } })
+  return n ? go / n : 0
+}
+
+// Did the room take more risks when watched? 0 more, 1 about the same, 2 fewer.
+export function compareResult(steps, answers, st) {
+  const [a, w] = st.of.map((id) => steps.find((x) => x.id === id))
+  const alone = goRate(a, answers), watched = goRate(w, answers)
+  const diff = watched - alone
+  return { alone, watched, truth: diff > 0.05 ? 0 : diff < -0.05 ? 2 : 1 }
 }
 
 export const starsFor = (accuracy) => (accuracy >= 0.75 ? 3 : accuracy >= 0.45 ? 2 : 1)
@@ -81,5 +133,5 @@ const AV_COLORS = ['#ffc23a', '#3ee6ff', '#ff4fa3', '#3dff8f', '#b57bff', '#ff8a
 export function avatarOf(id) {
   let h = 0
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return { emoji: AVATARS[h % AVATARS.length], color: AV_COLORS[(h >> 4) % AV_COLORS.length] }
+  return { emoji: AVATARS[h % AVATARS.length], color: AV_COLORS[(h >>> 4) % AV_COLORS.length] }
 }

@@ -6,13 +6,15 @@ import { store } from '../store/index.js'
 import { useGame } from '../lib/useGame.js'
 import { joinLink, go } from '../lib/router.js'
 import { useCountdown } from '../games/Extras.jsx'
-import { computeBoard, winners, starsFor, readJSON, keyOf } from './scoring.js'
+import { computeBoard, winners, starsFor, readJSON, EVENT_TYPES, PROGRESSIVE, compareResult } from './scoring.js'
+import { DriveRace } from './Drive.jsx'
+import { WireAnswer } from './Wire.jsx'
 import { sfx, unlockSfx, sfxOn, setSfxOn } from './sfx.js'
 import { Typewriter, ArcadeButton, BigButton, TimerBar, Avatar, PixelBrain, LevelMap, Confetti, Sources } from './ui.jsx'
 import { RestaurantScene } from './Hunt.jsx'
 
-export const TIMED = ['hunt', 'predict', 'vote', 'quiz']
-const EVENTS = ['hunt', 'vote', 'quiz']
+export const TIMED = ['hunt', 'predict', 'vote', 'quiz', 'drive', 'wire']
+const EVENTS = EVENT_TYPES
 const OPT_COLORS = ['#3ee6ff', '#ffc23a', '#ff6db3', '#3dff8f']
 const LETTERS = ['A', 'B', 'C', 'D']
 export const parsePhase = (p) => { const v = readJSON(p); return v && typeof v === 'object' ? v : { s: p === 'results' ? 'res' : 'play' } }
@@ -36,8 +38,8 @@ export default function ArcadeHost({ code }) {
   const left = useCountdown(step?.id, step?.timer, playing)
   const stepAnswers = useMemo(() => (step ? answers.filter((a) => a.step_id === step.id) : []), [answers, step])
   // In the Evidence Hunt, phones save after every clue; a player is "done" only when they finish.
-  const doneCount = step?.type === 'hunt' ? stepAnswers.filter((a) => readJSON(a.value)?.done).length : stepAnswers.length
-  const resolvedUpTo = phase.s === 'res' ? idx : idx - 1
+  const doneCount = PROGRESSIVE.includes(step?.type) ? stepAnswers.filter((a) => readJSON(a.value)?.done).length : stepAnswers.length
+  const resolvedUpTo = phase.s === 'res' || step?.type === 'compare' ? idx : idx - 1
   const full = useMemo(() => computeBoard(steps, answers, players, resolvedUpTo), [steps, answers, players, resolvedUpTo])
   const before = useMemo(() => computeBoard(steps, answers, players, Math.max(-1, full.lastEventStep - 1)), [steps, answers, players, full.lastEventStep])
 
@@ -59,9 +61,13 @@ export default function ArcadeHost({ code }) {
     if (playing) return close()
     if (idx >= steps.length - 1) return
     const nextStep = steps[idx + 1]
-    const r = nextStep?.type === 'complete' ? { stars: starsFor(full.accuracy) } : {}
+    if (nextStep?.type === 'compare') {
+      const c = compareResult(steps, answers, nextStep)
+      return move(idx + 1, 'play', { b: computeBoard(steps, answers, players, idx + 1).board, r: { top: [c.truth] } })
+    }
+    const r = nextStep?.type === 'complete' ? { stars: starsFor(full.levelAcc[nextStep.level] ?? full.accuracy) } : {}
     move(idx + 1, 'play', { r })
-  }, [room, playing, close, idx, steps, move, full.accuracy])
+  }, [room, playing, close, idx, steps, move, full, answers, players])
   const back = () => { if (idx > -1) move(idx - 1, 'play') }
 
   // Late answers (sent just as time ran out) still count: recount and resend the scores if they change.
@@ -93,7 +99,7 @@ export default function ArcadeHost({ code }) {
     if (!step) return
     if (step.type === 'map' || step.type === 'complete') sfx.levelUp(); else sfx.whoosh()
   }, [step?.id]) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (phase.s === 'res' && EVENTS.includes(step?.type)) sfx.correct() }, [phase.s, step?.id]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if ((phase.s === 'res' && EVENTS.includes(step?.type)) || step?.type === 'compare') sfx.correct() }, [phase.s, step?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); next() } if (e.key === 'ArrowLeft') back() }
@@ -106,11 +112,12 @@ export default function ArcadeHost({ code }) {
   if (!room || !caseData) return <div className="arcade"><p className="px" style={{ padding: 40 }}>LOADING...</p></div>
 
   const level = caseData.levels.find((l) => l.n === step?.level) || caseData.levels[0]
-  const topRows = full.ranked.slice(0, 5)
+  const starsOf = Object.fromEntries(Object.entries(full.levelAcc).map(([n, a]) => [n, starsFor(a)]))
+  const topRows = full.ranked.slice(0, step?.type === 'complete' ? 5 : 3)
   const rankBefore = Object.fromEntries(before.ranked.map((r, i) => [r.p.id, i + 1]))
 
   return (
-    <div className="arcade" onPointerDown={unlockSfx}>
+    <div className={'arcade lvl' + (step?.level || 1)} onPointerDown={unlockSfx}>
       <div className="stars" />
       <div className="arcade-inner ahost">
         <header className="ahost-top">
@@ -125,7 +132,7 @@ export default function ArcadeHost({ code }) {
           {step?.type === 'map' && (
             <div className="pop" style={{ textAlign: 'center' }}>
               <p className="px glow c-cyan ahost-title">LEVEL {level.n}: {level.name.toUpperCase()}</p>
-              <LevelMap levels={caseData.levels} current={level.n} cleared={caseData.levels.filter((l) => l.n < level.n).map((l) => l.n)} />
+              <LevelMap levels={caseData.levels} current={level.n} cleared={caseData.levels.filter((l) => l.n < level.n).map((l) => l.n)} stars={starsOf} />
             </div>
           )}
           {step?.type === 'brief' && (
@@ -133,7 +140,28 @@ export default function ArcadeHost({ code }) {
               <div><p className="px glow c-amber ahost-title">{step.title.toUpperCase()}</p>
                 {step.lines.map((l, i) => <p key={i} className="ahost-big">&gt; <Typewriter text={l} speed={34} /></p>)}
                 <Sources nums={step.sources} /></div>
-              <div className="scene"><RestaurantScene found={[]} /></div>
+              {step.brain ? <PixelBrain lit={step.brain} size={380} /> : <div className="scene"><RestaurantScene found={[]} /></div>}
+            </div>
+          )}
+          {step?.type === 'drive' && (
+            <div>
+              <p className={'px glow ahost-title ' + (step.watched ? 'c-pink' : 'c-green')}>{step.title.toUpperCase()}</p>
+              <p className="ahost-big" style={{ margin: '6px 0' }}>{step.prompt}</p>
+              {playing && <TimerBar left={left} total={step.timer} />}
+              <p className="px c-green" style={{ fontSize: 14 }}>{doneCount}/{players.length} FINISHED</p>
+              <DriveRace step={step} players={players} stepAnswers={stepAnswers} res={phase.s === 'res'} />
+            </div>
+          )}
+          {step?.type === 'compare' && <Compare step={step} steps={steps} answers={answers} phase={phase} />}
+          {step?.type === 'wire' && (
+            <div className="ahost-cols">
+              <div>
+                <p className="px glow c-green ahost-title">{step.title.toUpperCase()}</p>
+                <p className="ahost-big">{step.prompt}</p>
+                {playing && <TimerBar left={left} total={step.timer} />}
+                <p className="px c-green" style={{ fontSize: 14 }}>{doneCount}/{players.length} DONE</p>
+              </div>
+              <div>{phase.s === 'res' ? <WireAnswer step={step} /> : <PixelBrain lit={step.pairs.map((p) => p.area)} size={380} />}</div>
             </div>
           )}
           {step?.type === 'hunt' && (
@@ -170,11 +198,11 @@ export default function ArcadeHost({ code }) {
               <Confetti count={40} />
               <p className="px glow c-green pop" style={{ fontSize: 'clamp(24px,3vw,48px)', margin: 0 }}>LEVEL {level.n} COMPLETE!</p>
               <p className="pop" style={{ fontSize: 60, color: '#ffc23a', margin: '10px 0' }}>{'★'.repeat(phase.r?.stars || 1)}{'☆'.repeat(3 - (phase.r?.stars || 1))}</p>
-              <LevelMap levels={caseData.levels} current={level.n + 1} cleared={caseData.levels.filter((l) => l.n <= level.n).map((l) => l.n)} stars={{ [level.n]: phase.r?.stars || 1 }} />
+              <LevelMap levels={caseData.levels} current={level.n + 1} cleared={caseData.levels.filter((l) => l.n <= level.n).map((l) => l.n)} stars={{ ...starsOf, [level.n]: phase.r?.stars || 1 }} />
               <p className="c-dim">{step.next}</p>
             </div>
           )}
-          {(step?.type === 'complete' || (phase.s === 'res' && (step?.type === 'vote' || step?.type === 'quiz'))) && topRows.length > 0 && (
+          {(step?.type === 'complete' || (phase.s === 'res' && ['vote', 'quiz', 'drive', 'wire'].includes(step?.type))) && topRows.length > 0 && (
             <div className="acard" style={{ maxWidth: 760, margin: '0 auto', width: '100%' }}>
               <p className="px c-dim" style={{ fontSize: 12, margin: '0 0 6px' }}>LEADERBOARD</p>
               {topRows.map(({ p, s }, i) => {
@@ -219,7 +247,7 @@ function Lobby({ code, caseData, players }) {
 
 function QuestionView({ step, phase, playing, left, stepAnswers, players, steps, answers }) {
   const res = phase.s === 'res'
-  const options = step.type === 'predict' ? steps.find((x) => x.id === step.about)?.options || [] : step.options
+  const options = step.options || steps.find((x) => x.id === step.about)?.options || []
   const counts = options.map((_, i) => stepAnswers.filter((a) => readJSON(a.value)?.pick === i).length)
   const max = Math.max(1, ...counts)
   const total = stepAnswers.length
@@ -241,7 +269,7 @@ function QuestionView({ step, phase, playing, left, stepAnswers, players, steps,
           {options.map((o, i) => <ArcadeButton key={o} letter={LETTERS[i]} label={o} index={i} disabled />)}
         </div>
       )}
-      {res && step.type === 'predict' && <p className="ahost-big pop c-amber">Predictions locked! Results after the vote.</p>}
+      {res && step.type === 'predict' && <p className="ahost-big pop c-amber">Predictions locked! {step.about?.includes('vote') ? 'Results after the vote.' : 'Results soon.'}</p>}
       {res && step.type !== 'predict' && (
         <div className="bars pop">
           {options.map((o, i) => (
@@ -276,6 +304,28 @@ function Clash({ step, players }) {
         <BigButton color="purple" onClick={() => setTurn('prosecution')}>PROSECUTION GO</BigButton>
         <BigButton color="green" onClick={() => setTurn('defense')}>DEFENSE GO</BigButton>
       </div>
+    </div>
+  )
+}
+
+function Compare({ step, steps, answers, phase }) {
+  const c = compareResult(steps, answers, step)
+  const pct = (x) => Math.round(x * 100)
+  const said = ['MORE risks', 'about the SAME risks', 'FEWER risks'][c.truth]
+  const preds = steps.filter((p) => p.type === 'predict' && p.about === step.id).flatMap((p) => answers.filter((a) => a.step_id === p.id))
+  const right = preds.filter((a) => readJSON(a.value)?.pick === c.truth).length
+  return (
+    <div>
+      <p className="px glow c-green ahost-title">{step.title.toUpperCase()}</p>
+      <p className="c-dim" style={{ margin: '4px 0 10px' }}>Our room tonight: how often we chose GO on yellow. (A game, not science.)</p>
+      <div className="bars pop">
+        {[['ALONE', c.alone, '#3ee6ff'], ['WATCHED', c.watched, '#ff6db3']].map(([n, v, col]) => (
+          <div key={n} className="bar-r"><span className="px" style={{ fontSize: 16 }}>{n}</span>
+            <span className="bar-t"><span className="bar-f" style={{ width: pct(v) + '%', background: col }} /></span><span className="px">{pct(v)}%</span></div>
+        ))}
+      </div>
+      <p className="ahost-big c-amber pop">When watched, we took {said}.{preds.length ? ' 🔮 ' + right + ' of ' + preds.length + ' predicted it!' : ''}</p>
+      <div className="acard acard-neuro">{step.lines.map((l, i) => <p key={i} style={{ margin: '4px 0' }}>&gt; <Typewriter text={l} speed={30} /></p>)}<Sources nums={step.sources} /></div>
     </div>
   )
 }

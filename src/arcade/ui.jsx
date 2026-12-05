@@ -72,14 +72,18 @@ const AREAS = {
   striatum: [[6, 8], [6, 9], [7, 8], [7, 9], [5, 9]],
   amygdala: [[8, 10], [8, 11], [9, 10]],
 }
+const AREA_COLORS = { pfc: '#3ee6ff', striatum: '#ffc23a', amygdala: '#ff4fa3' }
 export function PixelBrain({ lit, size = 220 }) {
-  const on = new Set((AREAS[lit] || []).map(([y, x]) => y + ',' + x))
+  const list = Array.isArray(lit) ? lit : lit ? [lit] : []
+  const color = {}
+  list.forEach((a) => (AREAS[a] || []).forEach(([y, x]) => { color[y + ',' + x] = list.length > 1 ? AREA_COLORS[a] : '#ffc23a' }))
+  const on = new Set(Object.keys(color))
   return (
     <figure className="pbrain">
-      <svg width={size} height={size * 0.65} viewBox="0 0 200 130" shapeRendering="crispEdges" role="img" aria-label={'Pixel brain with the ' + (lit || 'whole brain') + ' lit up'}>
+      <svg width={size} height={size * 0.65} viewBox="0 0 200 130" shapeRendering="crispEdges" role="img" aria-label={'Pixel brain with the ' + (list.join(' and ') || 'whole brain') + ' lit up'}>
         {BRAIN.flatMap((row, y) => row.split('').map((c, x) => c === 'X' && (
           <rect key={y + '-' + x} x={x * 10} y={y * 10} width="9" height="9"
-            fill={on.has(y + ',' + x) ? '#ffc23a' : '#3dff8f'} fillOpacity={on.has(y + ',' + x) ? 1 : (x + y) % 5 === 0 ? 0.55 : 0.32}
+            fill={color[y + ',' + x] || '#3dff8f'} fillOpacity={on.has(y + ',' + x) ? 1 : (x + y) % 5 === 0 ? 0.55 : 0.32}
             className={on.has(y + ',' + x) ? 'pb-lit' : ''} />
         )))}
       </svg>
