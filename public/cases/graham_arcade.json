@@ -355,7 +355,192 @@
       "id": "l2_done",
       "type": "complete",
       "level": 2,
-      "next": "Level 3: Courtroom is coming soon"
+      "next": "Next up: Level 3, Courtroom!"
+    },
+    {
+      "id": "l3_map",
+      "type": "map",
+      "level": 3
+    },
+    {
+      "id": "l3_brief",
+      "type": "brief",
+      "level": 3,
+      "title": "Graham at 17",
+      "scene": "court",
+      "lines": [
+        "At 17, Graham was arrested again, for a home robbery.",
+        "At 19, a judge sentenced him to life in prison with no parole."
+      ],
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "id": "l3_object",
+      "type": "objection",
+      "level": 3,
+      "title": "Objection!",
+      "timer": 40,
+      "ms": 3500,
+      "prompt": "Practice trial. Tap OBJECTION on lines a judge would throw out.",
+      "note": "These lines are made up for practice.",
+      "lines": [
+        {
+          "text": "A witness says: I saw two people run out the back door.",
+          "fair": true,
+          "why": "Fair: the witness saw it."
+        },
+        {
+          "text": "My cousin told me that Graham did it.",
+          "fair": false,
+          "why": "Hearsay: secondhand gossip."
+        },
+        {
+          "text": "He just looks like a criminal to me.",
+          "fair": false,
+          "why": "Opinion: not evidence."
+        },
+        {
+          "text": "The camera shows two people in masks.",
+          "fair": true,
+          "why": "Fair: a real recording."
+        },
+        {
+          "text": "I bet he planned the whole thing.",
+          "fair": false,
+          "why": "A guess: not evidence."
+        },
+        {
+          "text": "A doctor explains the manager's injuries.",
+          "fair": true,
+          "why": "Fair: an expert who examined him."
+        }
+      ],
+      "sources": [
+        "16"
+      ]
+    },
+    {
+      "id": "l3_decrypt",
+      "type": "decrypt",
+      "level": 3,
+      "title": "Decrypt the Law",
+      "timer": 40,
+      "prompt": "Hack the terminal. Unscramble the missing words of the Eighth Amendment.",
+      "before": "Excessive bail shall not be required, nor excessive fines imposed, nor",
+      "words": [
+        "CRUEL",
+        "UNUSUAL"
+      ],
+      "join": "and",
+      "after": "punishments inflicted.",
+      "sources": [
+        "17",
+        "5"
+      ]
+    },
+    {
+      "id": "l3_goals",
+      "type": "card",
+      "level": 3,
+      "lens": "law",
+      "title": "Law card: why punish?",
+      "lines": [
+        "Punishment has 4 goals: payback, scaring others off, keeping people safe, and helping people change.",
+        "Life with no parole gives up on helping people change."
+      ],
+      "prompts": {
+        "prosecution": "Get ready: argue life with no parole is fair.",
+        "defense": "Get ready: argue it is not fair for a teen.",
+        "juror": "Which goal matters most to you?"
+      },
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "id": "l3_vote1",
+      "type": "vote",
+      "level": 3,
+      "title": "First Thoughts",
+      "timer": 20,
+      "question": "Is life in prison with no parole fair for a teen who did not kill anyone?",
+      "options": [
+        "Yes",
+        "Not sure",
+        "No"
+      ]
+    },
+    {
+      "id": "l3_clash",
+      "type": "clash",
+      "level": 3,
+      "title": "The Clash",
+      "turn": 30,
+      "prompts": {
+        "prosecution": "Your turn: 30 seconds. Change minds toward YES.",
+        "defense": "Your turn: 30 seconds. Change minds toward NO.",
+        "juror": "Listen. Can they change your mind?"
+      }
+    },
+    {
+      "id": "l3_predict",
+      "type": "predict",
+      "level": 3,
+      "title": "Predict and Wager",
+      "timer": 20,
+      "about": "l3_vote2",
+      "question": "After the clash, how will MOST of the room vote?"
+    },
+    {
+      "id": "l3_vote2",
+      "type": "vote",
+      "level": 3,
+      "title": "Final Verdict",
+      "timer": 20,
+      "shiftFrom": "l3_vote1",
+      "question": "Is life in prison with no parole fair for a teen who did not kill anyone?",
+      "options": [
+        "Yes",
+        "Not sure",
+        "No"
+      ],
+      "sides": {
+        "prosecution": [
+          1,
+          0.5,
+          0
+        ],
+        "defense": [
+          0,
+          0.5,
+          1
+        ]
+      }
+    },
+    {
+      "id": "l3_quiz",
+      "type": "quiz",
+      "level": 3,
+      "title": "Fact Check",
+      "timer": 12,
+      "question": "Which goal of punishment does life with no parole give up on?",
+      "options": [
+        "Payback",
+        "Keeping people safe",
+        "Helping people change"
+      ],
+      "answer": 2,
+      "sources": [
+        "1"
+      ]
+    },
+    {
+      "id": "l3_done",
+      "type": "complete",
+      "level": 3,
+      "next": "FINAL BOSS: the Supreme Court is coming soon"
     }
   ],
   "sources": [
@@ -375,6 +560,11 @@
       "url": "https://openbooks.lib.msu.edu/neuroscience/chapter/motivation-and-reward/"
     },
     {
+      "num": "5",
+      "citation": "Constitution Annotated. Evolving or Fixed Standard of Cruel and Unusual Punishment. Library of Congress.",
+      "url": "https://constitution.congress.gov/browse/essay/amdt8-4-2/ALDE_00000964"
+    },
+    {
       "num": "6",
       "citation": "Chein, J., et al. (2011). Peers increase adolescent risk taking by enhancing activity in the brain's reward circuitry. Developmental Science, 14(2).",
       "url": "https://pubmed.ncbi.nlm.nih.gov/21499511/"
@@ -383,6 +573,16 @@
       "num": "7",
       "citation": "Legal Information Institute, Cornell Law School. Accomplice. Wex.",
       "url": "https://www.law.cornell.edu/wex/accomplice"
+    },
+    {
+      "num": "16",
+      "citation": "Legal Information Institute, Cornell Law School. Hearsay. Wex.",
+      "url": "https://www.law.cornell.edu/wex/hearsay"
+    },
+    {
+      "num": "17",
+      "citation": "Legal Information Institute, Cornell Law School. Eighth Amendment. U.S. Constitution.",
+      "url": "https://www.law.cornell.edu/constitution/eighth_amendment"
     }
   ]
 }

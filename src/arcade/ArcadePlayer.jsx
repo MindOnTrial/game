@@ -9,6 +9,7 @@ import { showPassport } from '../lib/codes.js'
 import { keyOf, readJSON, driveResult, compareResult } from './scoring.js'
 import { DrivePlay } from './Drive.jsx'
 import { WirePlay, WireAnswer } from './Wire.jsx'
+import { ObjectionPlay, ObjectionKey, DecryptPlay } from './Court.jsx'
 import { sfx, unlockSfx, sfxOn, setSfxOn } from './sfx.js'
 import { ArcadeButton, BigButton, TimerBar, Avatar, PixelBrain, Confetti, Sources, Typewriter } from './ui.jsx'
 import { HuntPlay } from './Hunt.jsx'
@@ -56,7 +57,7 @@ export default function ArcadePlayer({ code }) {
   const [party, setParty] = useState(null)
   useEffect(() => {
     if (!resKey || !my) return
-    if (['hunt', 'vote', 'quiz', 'drive', 'wire'].includes(step.type)) {
+    if (['hunt', 'vote', 'quiz', 'drive', 'wire', 'objection', 'decrypt'].includes(step.type)) {
       if (delta > 0) { sfx.correct(); if (streak >= 2) setTimeout(sfx.streak, 400); setParty(resKey) } else if (delta < 0 || step.type === 'quiz') sfx.wrong()
     }
   }, [resKey]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -146,6 +147,22 @@ export default function ArcadePlayer({ code }) {
             {res && <div className="ap-result pop" style={{ paddingTop: 4 }}>{my && pts(delta)}<WireAnswer step={step} /></div>}
           </div>
         )}
+        {step?.type === 'objection' && (
+          <div>
+            <p className="px glow c-pink" style={{ fontSize: 13, margin: '0 0 6px' }}>OBJECTION!</p>
+            {!res && <><p style={{ margin: '0 0 4px' }}>{step.prompt}</p>{playing && <TimerBar left={left} total={step.timer} />}
+              <ObjectionPlay key={step.id} step={step} closed={res} saved={mine[step.id]} onSave={(v) => save(step.id, v)} /></>}
+            {res && <div className="pop">{my && pts(delta)}<ObjectionKey step={step} mine={readJSON(mine[step.id] || '')?.marks || []} /></div>}
+          </div>
+        )}
+        {step?.type === 'decrypt' && (
+          <div>
+            <p className="px glow c-green" style={{ fontSize: 13, margin: '0 0 6px' }}>DECRYPT THE LAW</p>
+            {playing && <TimerBar left={left} total={step.timer} />}
+            {!res && <DecryptPlay key={step.id} step={step} closed={res} saved={mine[step.id]} onSave={(v) => save(step.id, v)} seed={me.id} startedAt={startedAt.current} />}
+            {res && <div className="ap-result pop">{my && pts(delta)}<div className="term" style={{ textAlign: 'left' }}><p className="term-head">&gt; ACCESS GRANTED</p><p>{step.before} <b className="c-green">{step.words[0]}</b> {step.join} <b className="c-green">{step.words[1]}</b> {step.after}</p></div></div>}
+          </div>
+        )}
         {step?.type === 'clues' && (() => { const hunt = steps.find((x) => x.id === step.of); const got = readJSON(mine[hunt.id] || '')?.found || []; return (
           <div><p className="px glow c-amber" style={{ fontSize: 14 }}>YOU FOUND {got.length}/{hunt.clues.length}</p>
             {hunt.clues.map((c) => <div key={c.id} className="acard" style={{ marginBottom: 10, borderColor: got.includes(c.id) ? '#3dff8f' : undefined }}><b className={got.includes(c.id) ? 'c-green' : 'c-dim'}>{got.includes(c.id) ? '[OK] ' : '[MISSED] '}{c.label}</b><br />{c.fact}</div>)}
@@ -215,6 +232,7 @@ function Vote({ step, steps, res, playing, left, phase, mine, delta, my, onPick 
         {pv && <p className={'px ' + (right ? 'c-green' : 'c-pink')} style={{ fontSize: 16 }}>{right ? 'YOU CALLED IT!' : 'NOT THIS TIME'}</p>}
         {my && <p className="px ap-pts">{delta > 0 ? '+' + delta : delta}</p>}
         <p className="c-dim">{v ? 'You voted: ' + step.options[v.pick] + '. Your own vote never costs points.' : 'You did not vote.'}</p>
+        {step.shiftFrom && v && (() => { const f = readJSON(mine[step.shiftFrom] || ''); return f ? <p className="px c-cyan" style={{ fontSize: 12 }}>{f.pick === v.pick ? 'YOU STOOD YOUR GROUND' : 'YOU CHANGED YOUR MIND: ' + step.options[f.pick].toUpperCase() + ' → ' + step.options[v.pick].toUpperCase()}</p> : null })()}
       </div>
     )
   }

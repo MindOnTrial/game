@@ -65,10 +65,38 @@ export function computeBoard(steps, answers, players, resolvedUpTo) {
         event(a.player_id, Math.max(0, 200 * ok - 50 * (v.miss || 0)) + (all ? Math.round(400 * Math.max(0, 1 - v.ms / limit)) : 0), all)
       })
     }
+    if (st.type === 'objection') {
+      ;(by[st.id] || []).forEach((a) => {
+        const v = readJSON(a.value); if (!v) return
+        const marks = (v.marks || []).slice(0, st.lines.length)
+        let pts = 0, right = 0
+        marks.forEach((obj, k) => { const fair = st.lines[k].fair; if (obj && !fair) pts += 150; if (obj && fair) pts -= 75; if (obj !== fair) right += 1 })
+        event(a.player_id, pts, right === st.lines.length)
+      })
+    }
+    if (st.type === 'decrypt') {
+      const limit = (st.timer || 40) * 1000
+      ;(by[st.id] || []).forEach((a) => {
+        const v = readJSON(a.value); if (!v) return
+        const n = Math.min(v.solved || 0, st.words.length), all = n === st.words.length
+        event(a.player_id, Math.max(0, 250 * n - 25 * (v.miss || 0)) + (all ? Math.round(300 * Math.max(0, 1 - v.ms / limit)) : 0), all)
+      })
+    }
     if (st.type === 'vote') {
       const votes = by[st.id] || []
       const w = winners(st.options, votes)
       resolvePredicts(w.top)
+      if (st.shiftFrom) {
+        // Verdict Shift: lawyers earn points for every juror who moved toward their side.
+        const first = Object.fromEntries((by[st.shiftFrom] || []).map((a) => [a.player_id, readJSON(a.value)?.pick]))
+        people.filter((p) => st.sides?.[p.role]).forEach((lawyer) => {
+          const wt = st.sides[lawyer.role]
+          const pts = votes.filter((a) => a.player_id !== lawyer.id && first[a.player_id] !== undefined)
+            .reduce((sum, a) => sum + 150 * ((wt[readJSON(a.value)?.pick] || 0) - (wt[first[a.player_id]] || 0)), 0)
+          event(lawyer.id, Math.round(pts), null)
+        })
+        return
+      }
       // lawyers earn points for jurors on their side
       people.filter((p) => st.sides?.[p.role]).forEach((lawyer) => {
         const weights = st.sides[lawyer.role]
@@ -94,9 +122,9 @@ export function computeBoard(steps, answers, players, resolvedUpTo) {
   return { board, ranked, accuracy: tries ? right / tries : 0, levelAcc, lastEventStep }
 }
 
-export const EVENT_TYPES = ['hunt', 'vote', 'quiz', 'drive', 'compare', 'wire']
+export const EVENT_TYPES = ['hunt', 'vote', 'quiz', 'drive', 'compare', 'wire', 'objection', 'decrypt']
 // Steps where phones save progress as they go; a player counts as finished only when done is true.
-export const PROGRESSIVE = ['hunt', 'drive', 'wire']
+export const PROGRESSIVE = ['hunt', 'drive', 'wire', 'objection', 'decrypt']
 
 // STOPLIGHT RUN. Each light: GO (fast, but may crash) or STOP (safe, but costs time).
 // Race time = thinking time + time lost to stops and crashes. Lights not reached count as stops.
@@ -134,4 +162,11 @@ export function avatarOf(id) {
   let h = 0
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
   return { emoji: AVATARS[h % AVATARS.length], color: AV_COLORS[(h >>> 4) % AV_COLORS.length] }
+}
+
+// Verdict Shift between two votes: how many players changed their answer.
+export function shiftOf(st, answers) {
+  const first = Object.fromEntries(answers.filter((a) => a.step_id === st.shiftFrom).map((a) => [a.player_id, readJSON(a.value)?.pick]))
+  const pairs = answers.filter((a) => a.step_id === st.id && first[a.player_id] !== undefined).map((a) => [first[a.player_id], readJSON(a.value)?.pick])
+  return { both: pairs.length, changed: pairs.filter(([x, y]) => x !== y).length }
 }

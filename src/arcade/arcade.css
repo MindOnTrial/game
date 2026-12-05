@@ -171,3 +171,34 @@
 .wire-node:disabled:not(.wire-ok) { opacity: .6; cursor: default; }
 .wire-key { display: grid; gap: 10px; margin-top: 10px; }
 .ahost .wire-key .acard { padding: 10px 14px; }
+
+/* level 3: courtroom amber */
+.arcade.lvl3 { background: radial-gradient(circle at 50% 0%, #3a2408 0, #160c04 60%) fixed, #160c04; }
+.arcade.lvl3 .ahost-top { background: linear-gradient(90deg, rgba(255, 194, 58, .22), rgba(255, 79, 163, .1)); }
+.court-scene { border-color: var(--aamber); box-shadow: 0 0 20px rgba(255, 194, 58, .35); }
+
+/* objection */
+.obj-line { position: relative; min-height: 150px; display: flex; align-items: center; overflow: hidden; border-color: var(--aamber); }
+.obj-fuse { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: var(--aamber); transform-origin: left; animation: afuse linear forwards; }
+@keyframes afuse { to { transform: scaleX(0); } }
+.obj-stamp { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 26px; color: #fff; background: rgba(255, 79, 163, .85); transform: rotate(-6deg); }
+.objbtn { width: 100%; min-height: 110px; margin: 18px 0 8px; border: 0; border-radius: 22px; cursor: pointer; font-family: 'Press Start 2P', monospace; font-size: 24px; color: #fff;
+  background: linear-gradient(180deg, #ff7aba, #e0206f); box-shadow: 0 9px 0 #8a0f42, inset 0 3px 0 rgba(255, 255, 255, .5), 0 0 30px rgba(255, 79, 163, .5); }
+.objbtn:active:not(:disabled) { transform: translateY(7px); box-shadow: 0 2px 0 #8a0f42; }
+.obj-key { display: grid; gap: 8px; }
+.obj-row { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 12px; border: 3px solid; background: rgba(20, 14, 52, .92); font-size: .8em; }
+.aplayer .obj-row { flex-wrap: wrap; font-size: 20px; }
+
+/* decrypt the law */
+.term { background: #020a04; border: 3px solid var(--agreen); border-radius: 12px; padding: 12px 14px; color: #b8ffd2; font-size: 24px; box-shadow: 0 0 20px rgba(61, 255, 143, .3), inset 0 0 30px rgba(61, 255, 143, .08); }
+.term b { letter-spacing: 3px; }
+.term-head { color: var(--agreen); margin: 0 0 6px; font-family: 'Press Start 2P', monospace; font-size: 11px; }
+.term-big { font-size: clamp(28px, 2.8vw, 52px); padding: 3vh 2vw; }
+.term-big .term-head { font-size: clamp(12px, 1.1vw, 18px); }
+.glitch { animation: aglitch .4s steps(2) infinite; }
+@keyframes aglitch { 50% { opacity: .5; text-shadow: 3px 0 var(--apink), -3px 0 var(--acyan); } }
+.dtiles { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0 4px; }
+.dtile { width: 54px; height: 62px; border-radius: 12px; border: 0; cursor: pointer; font-family: 'Press Start 2P', monospace; font-size: 22px; color: #08331a; background: #3dff8f; box-shadow: 0 6px 0 #1f9a55, inset 0 3px 0 rgba(255, 255, 255, .6); }
+.dtile:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #1f9a55; }
+.dtile-used { opacity: .2; }
+.shift-line { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }

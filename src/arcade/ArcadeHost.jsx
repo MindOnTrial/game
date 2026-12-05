@@ -6,14 +6,15 @@ import { store } from '../store/index.js'
 import { useGame } from '../lib/useGame.js'
 import { joinLink, go } from '../lib/router.js'
 import { useCountdown } from '../games/Extras.jsx'
-import { computeBoard, winners, starsFor, readJSON, EVENT_TYPES, PROGRESSIVE, compareResult } from './scoring.js'
+import { computeBoard, winners, starsFor, readJSON, EVENT_TYPES, PROGRESSIVE, compareResult, shiftOf } from './scoring.js'
 import { DriveRace } from './Drive.jsx'
 import { WireAnswer } from './Wire.jsx'
+import { CourtScene, ObjectionKey, DecryptBoard } from './Court.jsx'
 import { sfx, unlockSfx, sfxOn, setSfxOn } from './sfx.js'
 import { Typewriter, ArcadeButton, BigButton, TimerBar, Avatar, PixelBrain, LevelMap, Confetti, Sources } from './ui.jsx'
 import { RestaurantScene } from './Hunt.jsx'
 
-export const TIMED = ['hunt', 'predict', 'vote', 'quiz', 'drive', 'wire']
+export const TIMED = ['hunt', 'predict', 'vote', 'quiz', 'drive', 'wire', 'objection', 'decrypt']
 const EVENTS = EVENT_TYPES
 const OPT_COLORS = ['#3ee6ff', '#ffc23a', '#ff6db3', '#3dff8f']
 const LETTERS = ['A', 'B', 'C', 'D']
@@ -140,7 +141,7 @@ export default function ArcadeHost({ code }) {
               <div><p className="px glow c-amber ahost-title">{step.title.toUpperCase()}</p>
                 {step.lines.map((l, i) => <p key={i} className="ahost-big">&gt; <Typewriter text={l} speed={34} /></p>)}
                 <Sources nums={step.sources} /></div>
-              {step.brain ? <PixelBrain lit={step.brain} size={380} /> : <div className="scene"><RestaurantScene found={[]} /></div>}
+              {step.brain ? <PixelBrain lit={step.brain} size={380} /> : step.scene === 'court' ? <div className="scene court-scene"><CourtScene /></div> : <div className="scene"><RestaurantScene found={[]} /></div>}
             </div>
           )}
           {step?.type === 'drive' && (
@@ -150,6 +151,25 @@ export default function ArcadeHost({ code }) {
               {playing && <TimerBar left={left} total={step.timer} />}
               <p className="px c-green" style={{ fontSize: 14 }}>{doneCount}/{players.length} FINISHED</p>
               <DriveRace step={step} players={players} stepAnswers={stepAnswers} res={phase.s === 'res'} />
+            </div>
+          )}
+          {step?.type === 'objection' && (phase.s === 'res' ? (
+            <div><p className="px glow c-pink ahost-title">{step.title.toUpperCase()}</p><ObjectionKey step={step} answers={stepAnswers} /><Sources nums={step.sources} /></div>
+          ) : (
+            <div className="ahost-cols">
+              <div><p className="px glow c-pink ahost-title">{step.title.toUpperCase()}</p>
+                <p className="ahost-big">{step.prompt}</p><p className="c-dim">{step.note}</p>
+                {playing && <TimerBar left={left} total={step.timer} />}
+                <p className="px c-green" style={{ fontSize: 14 }}>{doneCount}/{players.length} DONE</p></div>
+              <div className="scene court-scene"><CourtScene /></div>
+            </div>))}
+          {step?.type === 'decrypt' && (
+            <div>
+              <p className="px glow c-green ahost-title">{step.title.toUpperCase()}</p>
+              <p className="ahost-big" style={{ margin: '4px 0' }}>{step.prompt}</p>
+              {playing && <TimerBar left={left} total={step.timer} />}
+              <p className="px c-green" style={{ fontSize: 14 }}>{doneCount}/{players.length} HACKED</p>
+              <DecryptBoard step={step} res={phase.s === 'res'} /><Sources nums={step.sources} />
             </div>
           )}
           {step?.type === 'compare' && <Compare step={step} steps={steps} answers={answers} phase={phase} />}
@@ -202,7 +222,7 @@ export default function ArcadeHost({ code }) {
               <p className="c-dim">{step.next}</p>
             </div>
           )}
-          {(step?.type === 'complete' || (phase.s === 'res' && ['vote', 'quiz', 'drive', 'wire'].includes(step?.type))) && topRows.length > 0 && (
+          {(step?.type === 'complete' || (phase.s === 'res' && ['vote', 'quiz', 'drive', 'wire', 'objection', 'decrypt'].includes(step?.type))) && topRows.length > 0 && (
             <div className="acard" style={{ maxWidth: 760, margin: '0 auto', width: '100%' }}>
               <p className="px c-dim" style={{ fontSize: 12, margin: '0 0 6px' }}>LEADERBOARD</p>
               {topRows.map(({ p, s }, i) => {
@@ -252,6 +272,8 @@ function QuestionView({ step, phase, playing, left, stepAnswers, players, steps,
   const max = Math.max(1, ...counts)
   const total = stepAnswers.length
   let predictLine = null
+  const fa = step.shiftFrom ? answers.filter((a) => a.step_id === step.shiftFrom) : []
+  const before = fa.length ? options.map((_, i) => Math.round((fa.filter((a) => readJSON(a.value)?.pick === i).length / fa.length) * 100)) : null
   if (step.type === 'vote' && res) {
     const preds = steps.filter((p) => p.type === 'predict' && p.about === step.id).flatMap((p) => answers.filter((a) => a.step_id === p.id))
     const right = preds.filter((a) => (phase.r?.top || []).includes(readJSON(a.value)?.pick)).length
@@ -274,12 +296,14 @@ function QuestionView({ step, phase, playing, left, stepAnswers, players, steps,
         <div className="bars pop">
           {options.map((o, i) => (
             <div key={o} className="bar-r">
-              <span className="px" style={{ fontSize: 14 }}>{LETTERS[i]}: {o}{step.type === 'quiz' && i === step.answer ? ' ✔' : ''}</span>
+              <span className="px" style={{ fontSize: 14 }}>{LETTERS[i]}: {o}{step.type === 'quiz' && i === step.answer ? ' ✔' : ''}{before ? <span className="c-dim" style={{ display: 'block', fontSize: 10, marginTop: 4 }}>FIRST: {before[i]}%</span> : null}</span>
               <span className="bar-t"><span className="bar-f" style={{ width: (counts[i] / max) * 100 + '%', background: OPT_COLORS[i] }} /></span>
               <span className="px">{total ? Math.round((counts[i] / total) * 100) : 0}%</span>
             </div>
           ))}
-          {predictLine && <p className="ahost-big c-amber">🔮 {predictLine}</p>}
+          {step.shiftFrom && (() => { const sh = shiftOf(step, answers)
+            return <p className="ahost-big c-amber" style={{ margin: 0 }}><span className="px c-cyan" style={{ fontSize: 14 }}>VERDICT SHIFT </span>🔀 {sh.changed} of {sh.both} changed their minds{predictLine ? '. 🔮 ' + predictLine : ''}</p> })()}
+          {predictLine && !step.shiftFrom && <p className="ahost-big c-amber">🔮 {predictLine}</p>}
           {step.type === 'quiz' && <p className="ahost-big c-green">Right answer: {options[step.answer]}</p>}
         </div>
       )}
